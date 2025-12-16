@@ -6,6 +6,11 @@
 #include <sync.h>
 #include <util/system.h>
 
+#ifdef __ANDROID__
+// Android compatibility layer - include path set in build system
+#include "android_compat.h"
+#endif
+
 #ifdef HAVE_BOOST_PROCESS
 #include <boost/process.hpp>
 #endif // HAVE_BOOST_PROCESS
@@ -653,7 +658,16 @@ fs::path GetDefaultDataDir()
     // Windows: C:\Users\Username\AppData\Roaming\Bitcoin
     // macOS: ~/Library/Application Support/Bitcoin
     // Unix-like: ~/.bitcoin
-#ifdef WIN32
+#ifdef __ANDROID__
+    // Android: Use data directory set via JNI
+    extern std::string GetAndroidDataDir();
+    std::string androidDataDir = GetAndroidDataDir();
+    if (!androidDataDir.empty()) {
+        return fs::path(androidDataDir);
+    }
+    // Fallback to /data/local/tmp if not set
+    return fs::path("/data/local/tmp/zorkcoin");
+#elif defined(WIN32)
     // Windows
     return GetSpecialFolderPath(CSIDL_APPDATA) / "Zorkcoin";
 #else

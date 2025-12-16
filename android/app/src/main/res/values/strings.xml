@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zorkcoin Node</string>
+    <string name="daemon_starting">Starting Zorkcoin daemon...</string>
+    <string name="daemon_started">Zorkcoin daemon started</string>
+    <string name="daemon_stopped">Zorkcoin daemon stopped</string>
+    <string name="daemon_error">Error: %1$s</string>
+</resources>
+
