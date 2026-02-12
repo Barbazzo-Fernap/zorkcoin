@@ -50,6 +50,13 @@ class BIP68Test(BitcoinTestFramework):
         # Generate some coins
         self.nodes[0].generate(110)
 
+        csv_info = self.nodes[0].getblockchaininfo()["softforks"]["csv"]
+        csv_always_active = (
+            csv_info.get("type") == "buried"
+            and csv_info.get("active")
+            and csv_info.get("height", 0) == 0
+        )
+
         self.log.info("Running test disable flag")
         self.test_disable_flag()
 
@@ -59,11 +66,14 @@ class BIP68Test(BitcoinTestFramework):
         self.log.info("Running test sequence-lock-unconfirmed-inputs")
         self.test_sequence_lock_unconfirmed_inputs()
 
-        self.log.info("Running test BIP68 not consensus before activation")
-        self.test_bip68_not_consensus()
+        if not csv_always_active:
+            self.log.info("Running test BIP68 not consensus before activation")
+            self.test_bip68_not_consensus()
 
-        self.log.info("Activating BIP68 (and 112/113)")
-        self.activateCSV()
+            self.log.info("Activating BIP68 (and 112/113)")
+            self.activateCSV()
+        else:
+            self.log.info("Skipping BIP68 activation tests (CSV always active on this chain)")
 
         self.log.info("Verifying nVersion=2 transactions are standard.")
         self.log.info("Note that nVersion=2 transactions are always standard (independent of BIP68 activation status).")
@@ -179,20 +189,23 @@ class BIP68Test(BitcoinTestFramework):
                     # PRIOR to the one the input appears in, as per the BIP68 spec.
                     orig_time = self.get_median_time_past(utxos[j]["confirmations"])
                     cur_time = self.get_median_time_past(0) # MTP of the tip
+                    # getblockheader mediantime may be in ms (e.g. Zorkcoin); BIP68 uses 512-second units
+                    orig_time_sec = orig_time // 1000 if orig_time > 1e12 else orig_time
+                    cur_time_sec = cur_time // 1000 if cur_time > 1e12 else cur_time
 
                     # can only timelock this input if it's not too old -- otherwise use height
                     can_time_lock = True
-                    if ((cur_time - orig_time) >> SEQUENCE_LOCKTIME_GRANULARITY) >= SEQUENCE_LOCKTIME_MASK:
+                    if ((cur_time_sec - orig_time_sec) >> SEQUENCE_LOCKTIME_GRANULARITY) >= SEQUENCE_LOCKTIME_MASK:
                         can_time_lock = False
 
                     # if time-lockable, then 50% chance we make this a time lock
                     if random.randint(0,1) and can_time_lock:
                         # Find first time-lock value that fails, or latest one that succeeds
                         time_delta = sequence_value << SEQUENCE_LOCKTIME_GRANULARITY
-                        if input_will_pass and time_delta > cur_time - orig_time:
-                            sequence_value = ((cur_time - orig_time) >> SEQUENCE_LOCKTIME_GRANULARITY)
-                        elif (not input_will_pass and time_delta <= cur_time - orig_time):
-                            sequence_value = ((cur_time - orig_time) >> SEQUENCE_LOCKTIME_GRANULARITY)+1
+                        if input_will_pass and time_delta > cur_time_sec - orig_time_sec:
+                            sequence_value = ((cur_time_sec - orig_time_sec) >> SEQUENCE_LOCKTIME_GRANULARITY)
+                        elif (not input_will_pass and time_delta <= cur_time_sec - orig_time_sec):
+                            sequence_value = ((cur_time_sec - orig_time_sec) >> SEQUENCE_LOCKTIME_GRANULARITY)+1
                         sequence_value |= SEQUENCE_LOCKTIME_TYPE_FLAG
                 tx.vin.append(CTxIn(COutPoint(int(utxos[j]["txid"], 16), utxos[j]["vout"]), nSequence=sequence_value))
                 value += utxos[j]["amount"]*COIN
@@ -324,8 +337,9 @@ class BIP68Test(BitcoinTestFramework):
         # diagram above).
         # This would cause tx2 to be added back to the mempool, which in turn causes
         # tx3 to be removed.
+        # Block nTime must be in milliseconds for chains that use ms block times (e.g. Zorkcoin).
         for i in range(2):
-            block = create_block(tmpl=tmpl, ntime=cur_time)
+            block = create_block(tmpl=tmpl, ntime=cur_time * 1000)
             block.nVersion = 0x20000000
             block.rehash()
             block.solve()

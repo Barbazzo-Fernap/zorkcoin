@@ -71,15 +71,26 @@ public:
     }
 
     // Simulates connection failure so that we can test eviction of offline nodes
-    void SimConnFail(CService& addr)
+    void SimConnFail(const CService& addr)
     {
          LOCK(cs);
-         int64_t nLastSuccess = 1;
-         Good_(addr, true, nLastSuccess); // Set last good connection in the deep past.
+         CAddrInfo* pinfo = Find(addr);
+         if (!pinfo) return;
 
-         bool count_failure = false;
-         int64_t nLastTry = GetAdjustedTime()-61;
-         Attempt(addr, count_failure, nLastTry);
+         // Set last good connection in the deep past to ensure eviction logic triggers
+         // ADDRMAN_REPLACEMENT_HOURS is 4 hours, so we need nLastSuccess to be older than that
+         // Good_() expects milliseconds and converts to seconds when storing
+         // Call Good_() first to set nLastSuccess to 1 second (very old)
+         int64_t nOldTime = 1 * 1000; // 1 second in milliseconds (very old)
+         Good_(addr, true, nOldTime);
+
+         // Now set nLastTry to be recent but failed, to trigger the eviction path
+         // Need nLastTry to be recent (< 4 hours) but more than 60 seconds ago
+         // Attempt_() expects milliseconds and converts to seconds when storing
+         // Calculate time 70 seconds ago in milliseconds
+         int64_t nNowMs = GetAdjustedTime();
+         int64_t nRecentTime = nNowMs - 70 * 1000; // 70 seconds ago in milliseconds
+         Attempt_(addr, true, nRecentTime); // This will overwrite nLastTry but keep nLastSuccess = 1
      }
 
     void Clear()
@@ -396,15 +407,15 @@ BOOST_AUTO_TEST_CASE(addrman_getaddr)
     BOOST_CHECK_EQUAL(vAddr1.size(), 0U);
 
     CAddress addr1 = CAddress(ResolveService("250.250.2.1", 8333), NODE_NONE);
-    addr1.nTime = GetAdjustedTime(); // Set time so isTerrible = false
+    addr1.nTime = GetAdjustedTime() / 1000; // Set time so isTerrible = false (nTime is in seconds)
     CAddress addr2 = CAddress(ResolveService("250.251.2.2", 9999), NODE_NONE);
-    addr2.nTime = GetAdjustedTime();
+    addr2.nTime = GetAdjustedTime() / 1000;
     CAddress addr3 = CAddress(ResolveService("251.252.2.3", 8333), NODE_NONE);
-    addr3.nTime = GetAdjustedTime();
+    addr3.nTime = GetAdjustedTime() / 1000;
     CAddress addr4 = CAddress(ResolveService("252.253.3.4", 8333), NODE_NONE);
-    addr4.nTime = GetAdjustedTime();
+    addr4.nTime = GetAdjustedTime() / 1000;
     CAddress addr5 = CAddress(ResolveService("252.254.4.5", 8333), NODE_NONE);
-    addr5.nTime = GetAdjustedTime();
+    addr5.nTime = GetAdjustedTime() / 1000;
     CNetAddr source1 = ResolveIP("250.1.2.1");
     CNetAddr source2 = ResolveIP("250.2.3.3");
 
@@ -433,7 +444,7 @@ BOOST_AUTO_TEST_CASE(addrman_getaddr)
         CAddress addr = CAddress(ResolveService(strAddr), NODE_NONE);
 
         // Ensure that for all addrs in addrman, isTerrible == false.
-        addr.nTime = GetAdjustedTime();
+        addr.nTime = GetAdjustedTime() / 1000; // nTime is in seconds
         addrman.Add(addr, ResolveIP(strAddr));
         if (i % 8 == 0)
             addrman.Good(addr);
@@ -902,7 +913,7 @@ BOOST_AUTO_TEST_CASE(addrman_evictionworks)
     BOOST_CHECK(info.ToString() == "250.1.1.19:0");
 
     // Ensure test of address fails, so that it is evicted.
-    addrman.SimConnFail(info);
+    addrman.SimConnFail(CService(info));
 
     // Should swap 23 for 19.
     addrman.ResolveCollisions();

@@ -12,7 +12,8 @@
 #include <boost/test/unit_test.hpp>
 
 /* Define a virtual block time, one block per 10 minutes after Nov 14 2014, 0:55:36am */
-static int32_t TestTime(int nHeight) { return 1415926536 + 600 * nHeight; }
+// TestTime returns milliseconds to match GetMedianTimePast() which returns milliseconds
+static int64_t TestTime(int nHeight) { return (1415926536LL + 600LL * nHeight) * 1000LL; }
 
 static const std::string StateName(ThresholdState state)
 {
@@ -116,12 +117,12 @@ public:
          Reset();
     }
 
-    VersionBitsTester& Mine(unsigned int height, int32_t nTime, int32_t nVersion) {
+    VersionBitsTester& Mine(unsigned int height, uint64_t nTime, int32_t nVersion) {
         while (vpblock.size() < height) {
             CBlockIndex* pindex = new CBlockIndex();
             pindex->nHeight = vpblock.size();
             pindex->pprev = Tip();
-            pindex->nTime = nTime;
+            pindex->nTime = nTime; // nTime is now in milliseconds
             pindex->nVersion = nVersion;
             pindex->BuildSkip();
             vpblock.push_back(pindex);
@@ -336,7 +337,8 @@ static void check_computeblockversion_bip8(const Consensus::Params& params, Cons
     BOOST_CHECK(0 <= bit && bit < 32);
     BOOST_CHECK((bit_mask & VERSIONBITS_TOP_MASK) == 0);
 
-    int64_t nTime = 100000;
+    // nTime must be in milliseconds to match GetMedianTimePast() which returns milliseconds
+    int64_t nTime = 100000 * 1000; // 100000 seconds = 100000000 milliseconds
 
     const CBlockIndex* lastBlock = nullptr;
 
@@ -458,7 +460,8 @@ static void check_computeblockversion(const Consensus::Params& params, Consensus
         // then we'll keep mining at nStartTime...
     } else {
         // use a time 1s earlier than start time to check we stay DEFINED
-        --nTime;
+        // nTime is in milliseconds, so subtract 1000 for 1 second
+        nTime -= 1000;
 
         // Start generating blocks before nStartTime
         lastBlock = firstChain.Mine(params.nMinerConfirmationWindow, nTime, VERSIONBITS_LAST_OLD_BLOCK_VERSION).Tip();

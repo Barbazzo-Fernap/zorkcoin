@@ -21,6 +21,7 @@
 
 #include <stdint.h>
 #include <tuple>
+#include <fstream>
 
 #include <boost/algorithm/string.hpp>
 
@@ -549,7 +550,9 @@ RPCHelpMan importwallet()
         throw JSONRPCError(RPC_WALLET_ERROR, "Wallet is currently rescanning. Abort existing rescan or wait.");
     }
 
-    int64_t nTimeBegin = 0;
+    // Earliest birth time (in milliseconds) among all imported keys/scripts.
+    // Initialized high so that we can take the minimum over all entries.
+    int64_t nTimeBegin = std::numeric_limits<int64_t>::max();
     bool fGood = true;
     {
         LOCK(pwallet->cs_wallet);
@@ -561,8 +564,6 @@ RPCHelpMan importwallet()
         if (!file.is_open()) {
             throw JSONRPCError(RPC_INVALID_PARAMETER, "Cannot open wallet dump file");
         }
-        CHECK_NONFATAL(pwallet->chain().findBlock(pwallet->GetLastBlockHash(), FoundBlock().time(nTimeBegin)));
-
         int64_t nFilesize = std::max((int64_t)1, (int64_t)file.tellg());
         file.seekg(0, file.beg);
 
@@ -584,7 +585,7 @@ RPCHelpMan importwallet()
                 continue;
             CKey key = DecodeSecret(vstr[0]);
             if (key.IsValid()) {
-                int64_t nTime = ParseISO8601DateTime(vstr[1]);
+                int64_t nTime = ParseISO8601DateTime(vstr[1]); // milliseconds since epoch (0 if invalid)
                 std::string strLabel;
                 bool fLabel = true;
                 for (unsigned int nStr = 2; nStr < vstr.size(); nStr++) {
@@ -603,7 +604,7 @@ RPCHelpMan importwallet()
             } else if(IsHex(vstr[0])) {
                 std::vector<unsigned char> vData(ParseHex(vstr[0]));
                 CScript script = CScript(vData.begin(), vData.end());
-                int64_t birth_time = ParseISO8601DateTime(vstr[1]);
+                int64_t birth_time = ParseISO8601DateTime(vstr[1]); // milliseconds since epoch (0 if invalid)
                 scripts.push_back(std::pair<CScript, int64_t>(script, birth_time));
             }
         }
@@ -618,7 +619,7 @@ RPCHelpMan importwallet()
         for (const auto& key_tuple : keys) {
             pwallet->chain().showProgress("", std::max(50, std::min(75, (int)((progress / total) * 100) + 50)), false);
             const CKey& key = std::get<0>(key_tuple);
-            int64_t time = std::get<1>(key_tuple);
+            int64_t time = std::get<1>(key_tuple); // milliseconds
             bool has_label = std::get<2>(key_tuple);
             std::string label = std::get<3>(key_tuple);
 
@@ -637,27 +638,35 @@ RPCHelpMan importwallet()
             if (has_label)
                 pwallet->SetAddressBook(PKHash(keyid), label, "receive");
 
-            nTimeBegin = std::min(nTimeBegin, time);
+            if (time > 0 && time < nTimeBegin) {
+                nTimeBegin = time;
+            }
             progress++;
         }
         for (const auto& script_pair : scripts) {
             pwallet->chain().showProgress("", std::max(50, std::min(75, (int)((progress / total) * 100) + 50)), false);
             const CScript& script = script_pair.first;
-            int64_t time = script_pair.second;
+            int64_t time = script_pair.second; // milliseconds
 
             if (!pwallet->ImportScripts({script}, time)) {
                 pwallet->WalletLogPrintf("Error importing script %s\n", HexStr(script));
                 fGood = false;
                 continue;
             }
-            if (time > 0) {
-                nTimeBegin = std::min(nTimeBegin, time);
+            if (time > 0 && time < nTimeBegin) {
+                nTimeBegin = time;
             }
 
             progress++;
         }
         pwallet->chain().showProgress("", 100, false); // hide progress dialog in GUI
     }
+    // If no valid timestamps were found, fall back to scanning from the
+    // beginning (TIMESTAMP_MIN). Otherwise, use the earliest birth time.
+    if (nTimeBegin == std::numeric_limits<int64_t>::max()) {
+        nTimeBegin = TIMESTAMP_MIN;
+    }
+
     pwallet->chain().showProgress("", 100, false); // hide progress dialog in GUI
     RescanWallet(*pwallet, reserver, nTimeBegin, false /* update */);
     pwallet->MarkDirty();
@@ -1271,9 +1280,12 @@ static int64_t GetImportTimestamp(const UniValue& data, int64_t now)
     if (data.exists("timestamp")) {
         const UniValue& timestamp = data["timestamp"];
         if (timestamp.isNum()) {
-            return timestamp.get_int64();
+            // RPC accepts seconds for compatibility, but internally we use milliseconds
+            // Convert seconds to milliseconds to match GetBlockTime() which returns milliseconds
+            int64_t timestamp_seconds = timestamp.get_int64();
+            return timestamp_seconds * 1000;
         } else if (timestamp.isStr() && timestamp.get_str() == "now") {
-            return now;
+            return now;  // now is already in milliseconds
         }
         throw JSONRPCError(RPC_TYPE_ERROR, strprintf("Expected number or \"now\" timestamp value for key. got type %s", uvTypeName(timestamp.type())));
     }

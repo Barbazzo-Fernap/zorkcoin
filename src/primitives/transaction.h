@@ -98,7 +98,8 @@ public:
      * for time-based relative lock-time is fixed at 512 seconds.
      * Converting from CTxIn::nSequence to seconds is performed by
      * multiplying by 512 = 2^9, or equivalently shifting up by
-     * 9 bits. */
+     * 9 bits. Chain block time and MTP are in milliseconds; consensus
+     * converts this value to ms when comparing (see tx_verify.cpp). */
     static const int SEQUENCE_LOCKTIME_GRANULARITY = 9;
 
     CTxIn()

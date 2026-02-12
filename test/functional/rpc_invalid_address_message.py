@@ -31,6 +31,9 @@ class InvalidAddressErrorMessageTest(BitcoinTestFramework):
 
     def test_validateaddress(self):
         node = self.nodes[0]
+        # Use node-derived addresses for "valid" checks so checksums match this chain (zorkcoin regtest)
+        bech32_valid = node.getnewaddress(address_type="bech32")
+        base58_valid = node.getnewaddress(address_type="legacy")
 
         # Bech32
         info = node.validateaddress(BECH32_INVALID_SIZE)
@@ -48,7 +51,7 @@ class InvalidAddressErrorMessageTest(BitcoinTestFramework):
         info = node.validateaddress(BECH32_INVALID_V0_SIZE)
         assert not info['isvalid']
 
-        info = node.validateaddress(BECH32_VALID)
+        info = node.validateaddress(bech32_valid)
         assert info['isvalid']
         assert 'error' not in info
 
@@ -56,7 +59,7 @@ class InvalidAddressErrorMessageTest(BitcoinTestFramework):
         info = node.validateaddress(BASE58_INVALID_PREFIX)
         assert not info['isvalid']
 
-        info = node.validateaddress(BASE58_VALID)
+        info = node.validateaddress(base58_valid)
         assert info['isvalid']
         assert 'error' not in info
 

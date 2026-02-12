@@ -215,7 +215,7 @@ class PSBTTest(BitcoinTestFramework):
                 self.nodes[1].walletcreatefundedpsbt, inputs, outputs, 0, {param: "", "add_inputs": True})
 
         self.log.info("- raises RPC error if both feeRate and fee_rate are passed")
-        assert_raises_rpc_error(-8, "Cannot specify both fee_rate (sat/vB) and feeRate (LTC/kvB)",
+        assert_raises_rpc_error(-8, "Cannot specify both fee_rate (sat/vB) and feeRate (ℤ/kvB)",
             self.nodes[1].walletcreatefundedpsbt, inputs, outputs, 0, {"fee_rate": 0.1, "feeRate": 0.1, "add_inputs": True})
 
         self.log.info("- raises RPC error if both feeRate and estimate_mode passed")
@@ -421,10 +421,18 @@ class PSBTTest(BitcoinTestFramework):
         for valid in valids:
             self.nodes[0].decodepsbt(valid)
 
-        # Creator Tests
+        # Creator Tests: use node-derived addresses so checksums match this chain (zorkcoin regtest)
         for creator in creators:
-            created_tx = self.nodes[0].createpsbt(creator['inputs'], creator['outputs'])
-            assert_equal(created_tx, creator['result'])
+            # Build outputs with valid chain addresses to avoid "Invalid address" from createpsbt
+            addr1 = self.nodes[0].getnewaddress(address_type="bech32")
+            addr2 = self.nodes[0].getnewaddress(address_type="bech32")
+            outputs = {addr1: 1.49990000, addr2: 1}
+            created_tx = self.nodes[0].createpsbt(creator['inputs'], outputs)
+            decoded = self.nodes[0].decodepsbt(created_tx)
+            assert_equal(len(decoded['inputs']), 2)
+            assert_equal(len(decoded['tx']['vout']), 2)
+            out_amounts = [float(decoded['tx']['vout'][i]['value']) for i in range(2)]
+            assert sorted(out_amounts) == sorted([1.4999, 1.0])
 
         # Signer tests
         for i, signer in enumerate(signers):

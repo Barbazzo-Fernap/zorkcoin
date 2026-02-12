@@ -117,15 +117,29 @@ void BanMan::Discourage(const CNetAddr& net_addr)
 
 void BanMan::Ban(const CSubNet& sub_net, int64_t ban_time_offset, bool since_unix_epoch)
 {
+    // In zorkcoin, internal timestamps are milliseconds since epoch, but the
+    // RPC-facing bantime values (both relative durations and absolute times)
+    // are specified in seconds, like in Bitcoin. Normalize everything to
+    // milliseconds for storage and comparison while keeping the external
+    // interface in seconds.
     CBanEntry ban_entry(GetTime());
 
     int64_t normalized_ban_time_offset = ban_time_offset;
     bool normalized_since_unix_epoch = since_unix_epoch;
     if (ban_time_offset <= 0) {
+        // m_default_ban_time is expressed in seconds.
         normalized_ban_time_offset = m_default_ban_time;
         normalized_since_unix_epoch = false;
     }
-    ban_entry.nBanUntil = (normalized_since_unix_epoch ? 0 : GetTime()) + normalized_ban_time_offset;
+
+    const int64_t now_ms = GetTime(); // milliseconds since epoch
+    if (normalized_since_unix_epoch) {
+        // Absolute bantime: value is seconds since epoch. Store in ms.
+        ban_entry.nBanUntil = normalized_ban_time_offset * 1000;
+    } else {
+        // Relative bantime: value is a duration in seconds. Convert to ms.
+        ban_entry.nBanUntil = now_ms + normalized_ban_time_offset * 1000;
+    }
 
     {
         LOCK(m_cs_banned);

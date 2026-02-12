@@ -381,14 +381,17 @@ static RPCHelpMan setmocktime()
     LOCK(cs_main);
 
     RPCTypeCheck(request.params, {UniValue::VNUM});
-    const int64_t time{request.params[0].get_int64()};
-    if (time < 0) {
-        throw JSONRPCError(RPC_INVALID_PARAMETER, strprintf("Mocktime can not be negative: %s.", time));
+    const int64_t time_seconds{request.params[0].get_int64()};
+    if (time_seconds < 0) {
+        throw JSONRPCError(RPC_INVALID_PARAMETER, strprintf("Mocktime can not be negative: %s.", time_seconds));
     }
-    SetMockTime(time);
+    // setmocktime accepts seconds for compatibility with existing tests/tools
+    // but internally GetTime() returns milliseconds, so convert
+    const int64_t time_milliseconds = time_seconds * 1000;
+    SetMockTime(time_milliseconds);
     if (request.context.Has<NodeContext>()) {
         for (const auto& chain_client : request.context.Get<NodeContext>().chain_clients) {
-            chain_client->setMockTime(time);
+            chain_client->setMockTime(time_milliseconds);
         }
     }
 

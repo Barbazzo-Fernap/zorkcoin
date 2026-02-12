@@ -3,6 +3,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include "util/time.h"
 #include <net_processing.h>
 
 #include <addrman.h>
@@ -64,9 +65,14 @@ static constexpr uint64_t RANDOMIZER_ID_ADDRESS_RELAY = 0x3cac0035b5866b90ULL;
 /// Age after which a stale block will no longer be served if requested as
 /// protection against fingerprinting. Set to one month, denominated in seconds.
 static constexpr int STALE_RELAY_AGE_LIMIT = 30 * 24 * 60 * 60;
+/// Same as STALE_RELAY_AGE_LIMIT but in milliseconds, for comparison with
+/// block header nTime (which is in ms in Zorkcoin). Derived to stay in lockstep.
+static constexpr int64_t STALE_RELAY_AGE_LIMIT_MS = static_cast<int64_t>(STALE_RELAY_AGE_LIMIT) * 1000;
 /// Age after which a block is considered historical for purposes of rate
 /// limiting block relay. Set to one week, denominated in seconds.
 static constexpr int HISTORICAL_BLOCK_AGE = 7 * 24 * 60 * 60;
+/// Same as HISTORICAL_BLOCK_AGE but in milliseconds, for comparison with block nTime. Derived to stay in lockstep.
+static constexpr int64_t HISTORICAL_BLOCK_AGE_MS = static_cast<int64_t>(HISTORICAL_BLOCK_AGE) * 1000;
 /** Time between pings automatically sent out for latency probing and keepalive */
 static constexpr std::chrono::minutes PING_INTERVAL{2};
 /** The maximum number of entries in a locator */
@@ -866,7 +872,7 @@ void PeerManager::InitializeNode(CNode *pnode) {
         g_peer_map.emplace_hint(g_peer_map.end(), nodeid, std::move(peer));
     }
     if (!pnode->IsInboundConn()) {
-        PushNodeVersion(*pnode, m_connman, GetTime());
+        PushNodeVersion(*pnode, m_connman, GetTime() / 1000);
     }
 }
 
@@ -1121,6 +1127,10 @@ void PeerManager::Misbehaving(const NodeId pnode, const int howmuch, const std::
 bool PeerManager::MaybePunishNodeForBlock(NodeId nodeid, const BlockValidationState& state,
                                           bool via_compact_block, const std::string& message)
 {
+    // fb_debug: trace block punishment decisions for feature_block invalid-work debugging.
+    LogPrint(BCLog::NET, "fb_debug: MaybePunishNodeForBlock node=%d result=%d via_compact=%d msg='%s'\n",
+             nodeid, static_cast<int>(state.GetResult()), via_compact_block, message);
+
     switch (state.GetResult()) {
     case BlockValidationResult::BLOCK_RESULT_UNSET:
         break;
@@ -1210,8 +1220,8 @@ static bool BlockRequestAllowed(const CBlockIndex* pindex, const Consensus::Para
     AssertLockHeld(cs_main);
     if (::ChainActive().Contains(pindex)) return true;
     return pindex->IsValid(BLOCK_VALID_SCRIPTS) && (pindexBestHeader != nullptr) &&
-        (pindexBestHeader->GetBlockTime() - pindex->GetBlockTime() < STALE_RELAY_AGE_LIMIT) &&
-        (GetBlockProofEquivalentTime(*pindexBestHeader, *pindex, *pindexBestHeader, consensusParams) < STALE_RELAY_AGE_LIMIT);
+        (pindexBestHeader->GetBlockTime() - pindex->GetBlockTime() < STALE_RELAY_AGE_LIMIT_MS) &&
+        (GetBlockProofEquivalentTime(*pindexBestHeader, *pindex, *pindexBestHeader, consensusParams) < STALE_RELAY_AGE_LIMIT_MS);
 }
 
 PeerManager::PeerManager(const CChainParams& chainparams, CConnman& connman, BanMan* banman,
@@ -1427,6 +1437,13 @@ void PeerManager::BlockChecked(const CBlock& block, const BlockValidationState& 
     const uint256 hash(block.GetHash());
     std::map<uint256, std::pair<NodeId, bool>>::iterator it = mapBlockSource.find(hash);
 
+    // fb_debug: trace BlockChecked results and whether we have a block source entry.
+    LogPrintf("fb_debug: BlockChecked hash=%s result=%d is_invalid=%d has_source=%d\n",
+              hash.ToString(),
+              static_cast<int>(state.GetResult()),
+              state.IsInvalid(),
+              it != mapBlockSource.end());
+
     // If the block failed validation, we know where it came from and we're still connected
     // to that peer, maybe punish.
     if (state.IsInvalid() &&
@@ -1612,7 +1629,7 @@ void static ProcessGetBlockData(CNode& pfrom, const CChainParams& chainparams, c
     // disconnect node in case we have reached the outbound limit for serving historical blocks
     if (send &&
         connman.OutboundTargetReached(true) &&
-        (((pindexBestHeader != nullptr) && (pindexBestHeader->GetBlockTime() - pindex->GetBlockTime() > HISTORICAL_BLOCK_AGE)) || inv.IsMsgFilteredBlk()) &&
+        (((pindexBestHeader != nullptr) && (pindexBestHeader->GetBlockTime() - pindex->GetBlockTime() > HISTORICAL_BLOCK_AGE_MS)) || inv.IsMsgFilteredBlk()) &&
         !pfrom.HasPermission(PF_DOWNLOAD) // nodes with the download permission may exceed target
     ) {
         LogPrint(BCLog::NET, "historical block serving limit reached, disconnect peer=%d\n", pfrom.GetId());
@@ -2656,7 +2673,7 @@ void PeerManager::ProcessMessage(CNode& pfrom, const std::string& msg_type, CDat
 
         // Be shy and don't send version until we hear
         if (pfrom.IsInboundConn())
-            PushNodeVersion(pfrom, m_connman, GetAdjustedTime());
+            PushNodeVersion(pfrom, m_connman, GetAdjustedTime() / 1000);
 
         // Change version
         const int greatest_common_version = std::min(nVersion, PROTOCOL_VERSION);
@@ -2776,7 +2793,8 @@ void PeerManager::ProcessMessage(CNode& pfrom, const std::string& msg_type, CDat
                   pfrom.nStartingHeight, addrMe.ToString(), pfrom.GetId(),
                   remoteAddr);
 
-        int64_t nTimeOffset = nTime - GetTime();
+        // nTime is in seconds (P2P protocol); our GetTime() is in ms; store offset in ms for AddTimeData/getpeerinfo
+        int64_t nTimeOffset = nTime * 1000 - GetTime();
         pfrom.nTimeOffset = nTimeOffset;
         AddTimeData(pfrom.addr, nTimeOffset);
 
@@ -2902,7 +2920,7 @@ void PeerManager::ProcessMessage(CNode& pfrom, const std::string& msg_type, CDat
         // Store the new addresses
         std::vector<CAddress> vAddrOk;
         int64_t nNow = GetAdjustedTime();
-        int64_t nSince = nNow - 10 * 60;
+        int64_t nSince = nNow - 10 * 60 * 1000;
 
         // Update/increment addr rate limiting bucket.
         const auto current_time{GetTime<std::chrono::microseconds>()};
@@ -2938,8 +2956,10 @@ void PeerManager::ProcessMessage(CNode& pfrom, const std::string& msg_type, CDat
             if (!MayHaveUsefulAddressDB(addr.nServices) && !HasAllDesirableServiceFlags(addr.nServices))
                 continue;
 
-            if (addr.nTime <= 100000000 || addr.nTime > nNow + 10 * 60)
-                addr.nTime = nNow - 5 * 24 * 60 * 60;
+            // Note: addr.nTime is in seconds (uint32_t), nNow is in milliseconds
+            int64_t nNowSeconds = nNow / 1000;
+            if (addr.nTime <= 100000000 || addr.nTime > nNowSeconds + 10 * 60)
+                addr.nTime = nNowSeconds - 5 * 24 * 60 * 60;
             pfrom.AddAddressKnown(addr);
             if (m_banman && (m_banman->IsDiscouraged(addr) || m_banman->IsBanned(addr))) {
                 // Do not process banned/discouraged addresses beyond remembering we received them
@@ -2947,7 +2967,8 @@ void PeerManager::ProcessMessage(CNode& pfrom, const std::string& msg_type, CDat
             }
             ++num_proc;
             bool fReachable = IsReachable(addr);
-            if (addr.nTime > nSince && !pfrom.fGetAddr && vAddr.size() <= 10 && addr.IsRoutable())
+            // Note: addr.nTime is in seconds, nSince is in milliseconds - convert for comparison
+            if (addr.nTime > nSince / 1000 && !pfrom.fGetAddr && vAddr.size() <= 10 && addr.IsRoutable())
             {
                 // Relay to a limited number of other nodes
                 RelayAddress(addr, fReachable, m_connman);
@@ -4371,7 +4392,9 @@ void PeerManager::CheckForStaleTipAndEvictPeers()
 {
     LOCK(cs_main);
 
-    int64_t time_in_seconds = GetTime();
+    // Use seconds for eviction; nTimeConnected and MINIMUM_CONNECT_TIME are in seconds.
+    // Use GetTime()/1000 so mock time is respected (e.g. in tests that fast-forward).
+    int64_t time_in_seconds = GetTime() / 1000;
 
     EvictExtraOutboundPeers(time_in_seconds);
 
@@ -4379,7 +4402,7 @@ void PeerManager::CheckForStaleTipAndEvictPeers()
         // Check whether our tip is stale, and if so, allow using an extra
         // outbound peer
         if (!fImporting && !fReindex && m_connman.GetNetworkActive() && m_connman.GetUseAddrmanOutgoing() && TipMayBeStale(m_chainparams.GetConsensus())) {
-            LogPrintf("Potential stale tip detected, will try using extra outbound peer (last tip update: %d seconds ago)\n", time_in_seconds - g_last_tip_update);
+            LogPrintf("Potential stale tip detected, will try using extra outbound peer (last tip update: %d seconds ago)\n", time_in_seconds - g_last_tip_update / 1000);
             m_connman.SetTryNewOutboundPeer(true);
         } else if (m_connman.GetTryNewOutboundPeer()) {
             m_connman.SetTryNewOutboundPeer(false);
@@ -4892,8 +4915,9 @@ bool PeerManager::SendMessages(CNode* pto)
         }
 
         // Check that outbound peers have reasonable chains
-        // GetTime() is used by this anti-DoS logic so we can test this using mocktime
-        ConsiderEviction(*pto, GetTime());
+        // GetTime() is used by this anti-DoS logic so we can test this using mocktime.
+        // In Zorkcoin GetTime() returns milliseconds; ConsiderEviction expects seconds.
+        ConsiderEviction(*pto, GetTime() / 1000);
 
         //
         // Message: getdata (blocks)

@@ -164,20 +164,23 @@ BOOST_AUTO_TEST_CASE(util_Join)
 
 BOOST_AUTO_TEST_CASE(util_FormatParseISO8601DateTime)
 {
-    BOOST_CHECK_EQUAL(FormatISO8601DateTime(1317425777), "2011-09-30T23:36:17Z");
+    // Note: FormatISO8601DateTime and ParseISO8601DateTime work with milliseconds
+    int64_t test_time_ms = 1317425777LL * 1000LL; // Use LL suffix to ensure 64-bit arithmetic
+    BOOST_CHECK_EQUAL(FormatISO8601DateTime(test_time_ms), "2011-09-30T23:36:17Z");
     BOOST_CHECK_EQUAL(FormatISO8601DateTime(0), "1970-01-01T00:00:00Z");
 
     BOOST_CHECK_EQUAL(ParseISO8601DateTime("1970-01-01T00:00:00Z"), 0);
     BOOST_CHECK_EQUAL(ParseISO8601DateTime("1960-01-01T00:00:00Z"), 0);
-    BOOST_CHECK_EQUAL(ParseISO8601DateTime("2011-09-30T23:36:17Z"), 1317425777);
+    BOOST_CHECK_EQUAL(ParseISO8601DateTime("2011-09-30T23:36:17Z"), test_time_ms);
 
     auto time = GetSystemTimeInSeconds();
-    BOOST_CHECK_EQUAL(ParseISO8601DateTime(FormatISO8601DateTime(time)), time);
+    int64_t time_ms = static_cast<int64_t>(time) * 1000LL;
+    BOOST_CHECK_EQUAL(ParseISO8601DateTime(FormatISO8601DateTime(time_ms)), time_ms);
 }
 
 BOOST_AUTO_TEST_CASE(util_FormatISO8601Date)
 {
-    BOOST_CHECK_EQUAL(FormatISO8601Date(1317425777), "2011-09-30");
+    BOOST_CHECK_EQUAL(FormatISO8601Date(1317425777LL*1000LL), "2011-09-30");
 }
 
 struct TestArgsManager : public ArgsManager
@@ -1367,19 +1370,26 @@ BOOST_AUTO_TEST_CASE(strprintf_numbers)
 
 /* Check for mingw/wine issue #3494
  * Remove this test before time.ctime(0xffffffff) == 'Sun Feb  7 07:28:15 2106'
+ * Note: GetTime() now returns milliseconds, so we check that it fits in 64 bits
+ * (milliseconds since epoch will exceed 32 bits after year 2038)
  */
 BOOST_AUTO_TEST_CASE(gettime)
 {
-    BOOST_CHECK((GetTime() & ~0xFFFFFFFFLL) == 0);
+    // GetTime() returns milliseconds, which fits in 64 bits (int64_t)
+    // The original test checked 32 bits for seconds, but milliseconds need 64 bits
+    int64_t time_ms = GetTime();
+    BOOST_CHECK(time_ms > 0); // Should be positive (milliseconds since epoch)
+    BOOST_CHECK(time_ms < (1LL << 62)); // Should fit comfortably in 64-bit signed int
 }
 
 BOOST_AUTO_TEST_CASE(util_time_GetTime)
 {
-    SetMockTime(111);
+    // SetMockTime expects milliseconds (same as GetTime() return value)
+    SetMockTime(111000); // 111 seconds in ms
     // Check that mock time does not change after a sleep
     for (const auto& num_sleep : {0, 1}) {
         UninterruptibleSleep(std::chrono::milliseconds{num_sleep});
-        BOOST_CHECK_EQUAL(111, GetTime()); // Deprecated time getter
+        BOOST_CHECK_EQUAL(111000, GetTime()); // Deprecated time getter returns ms
         BOOST_CHECK_EQUAL(111, GetTime<std::chrono::seconds>().count());
         BOOST_CHECK_EQUAL(111000, GetTime<std::chrono::milliseconds>().count());
         BOOST_CHECK_EQUAL(111000000, GetTime<std::chrono::microseconds>().count());

@@ -7,6 +7,7 @@
 #include <logging.h>
 #include <key_io.h>
 #include <miner.h>
+#include <util/time.h>
 
 using namespace MWEB;
 

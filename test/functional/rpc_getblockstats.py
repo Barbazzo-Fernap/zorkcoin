@@ -6,6 +6,7 @@
 #
 # Test getblockstats rpc call
 #
+from test_framework.blocktools import TIME_GENESIS_BLOCK
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -39,7 +40,8 @@ class GetblockstatsTest(BitcoinTestFramework):
         return [self.nodes[0].getblockstats(hash_or_height=self.start_height + i) for i in range(self.max_stat_pos+1)]
 
     def generate_test_data(self, filename):
-        mocktime = 1525107225
+        # Use genesis time (seconds) so Zorkcoin regtest accepts blocks
+        mocktime = TIME_GENESIS_BLOCK
         self.nodes[0].setmocktime(mocktime)
         self.nodes[0].generate(101)
 

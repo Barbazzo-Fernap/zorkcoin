@@ -76,9 +76,9 @@ static UniValue GetNetworkHashPS(int lookup, int height) {
         return 0;
 
     arith_uint256 workDiff = pb->nChainWork - pb0->nChainWork;
-    int64_t timeDiff = maxTime - minTime;
+    int64_t timeDiff = maxTime - minTime; // block times are in milliseconds
 
-    return workDiff.getdouble() / timeDiff;
+    return workDiff.getdouble() * 1000.0 / timeDiff; // convert to hashes per second
 }
 
 static RPCHelpMan getnetworkhashps()

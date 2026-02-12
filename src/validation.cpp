@@ -48,10 +48,12 @@
 #include <util/rbf.h>
 #include <util/strencodings.h>
 #include <util/system.h>
+#include <util/time.h>
 #include <util/translation.h>
 #include <validationinterface.h>
 #include <warnings.h>
 
+#include <fstream>
 #include <string>
 
 #include <boost/algorithm/string/replace.hpp>
@@ -1116,7 +1118,9 @@ bool AcceptToMemoryPool(CTxMemPool& pool, TxValidationState &state, const CTrans
                         bool bypass_limits, bool test_accept, CAmount* fee_out)
 {
     const CChainParams& chainparams = Params();
-    return AcceptToMemoryPoolWithTime(chainparams, pool, state, tx, GetTime(), plTxnReplaced, bypass_limits, test_accept, fee_out);
+    // Mempool entry time must be in seconds for consistency with GetTime<std::chrono::seconds>()
+    // and net_processing relay logic. GetTime() returns milliseconds in Zorkcoin.
+    return AcceptToMemoryPoolWithTime(chainparams, pool, state, tx, GetTime<std::chrono::seconds>().count(), plTxnReplaced, bypass_limits, test_accept, fee_out);
 }
 
 CTransactionRef GetTransaction(const CBlockIndex* const block_index, const CTxMemPool* const mempool, const uint256& hash, const Consensus::Params& consensusParams, uint256& hashBlock)
@@ -1351,7 +1355,8 @@ bool CChainState::IsInitialBlockDownload() const
         return true;
     if (m_chain.Tip()->nChainWork < nMinimumChainWork)
         return true;
-    if (m_chain.Tip()->GetBlockTime() < (GetTime() - nMaxTipAge))
+    // GetTime() returns milliseconds; nMaxTipAge is in seconds (from -maxtipage)
+    if (m_chain.Tip()->GetBlockTime() < (GetTime() - nMaxTipAge * 1000))
         return true;
     LogPrintf("Leaving InitialBlockDownload (latching to false)\n");
     m_cached_finished_ibd.store(true, std::memory_order_relaxed);
@@ -2862,9 +2867,12 @@ bool CChainState::ActivateBestChainStep(BlockValidationState& state, const CChai
         }
         nHeight = nTargetHeight;
 
-        // Connect new blocks.
+        // Connect new blocks. Use in-memory pblock whenever it matches the block we're connecting,
+        // so observers (e.g. wallet) see the full block (e.g. with mweb_block) instead of a copy
+        // read from disk that may have been written from a network-received block with MWEB stripped.
         for (CBlockIndex *pindexConnect : reverse_iterate(vpindexToConnect)) {
-            if (!ConnectTip(state, chainparams, pindexConnect, pindexConnect == pindexMostWork ? pblock : std::shared_ptr<const CBlock>(), connectTrace, disconnectpool)) {
+            std::shared_ptr<const CBlock> pblockConnect = (pblock && pblock->GetHash() == pindexConnect->GetBlockHash()) ? pblock : std::shared_ptr<const CBlock>();
+            if (!ConnectTip(state, chainparams, pindexConnect, pblockConnect, connectTrace, disconnectpool)) {
                 if (state.IsInvalid()) {
                     // The block violates a consensus rule.
                     if (state.GetResult() != BlockValidationResult::BLOCK_MUTATED) {
@@ -3465,9 +3473,11 @@ static bool FindUndoPos(BlockValidationState &state, int nFile, FlatFilePos &pos
 static bool CheckBlockHeader(const CBlockHeader& block, BlockValidationState& state, const Consensus::Params& consensusParams, bool fCheckPOW = true)
 {
     // Check proof of work matches claimed amount
-    if (fCheckPOW && !CheckProofOfWork(block.GetPoWHash(), block.nBits, consensusParams))
+    if (fCheckPOW && !CheckProofOfWork(block.GetPoWHash(), block.nBits, consensusParams)) {
+        // Zorkcoin: log explicit high-hash failures so we can trace punishment behavior.
+        LogPrintf("fb_debug: CheckBlockHeader high-hash for block %s\n", block.GetHash().ToString());
         return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, "high-hash", "proof of work failed");
-
+    }
     return true;
 }
 
@@ -3685,8 +3695,16 @@ static bool ContextualCheckBlock(const CBlock& block, BlockValidationState& stat
     // Start enforcing BIP113 (Median Time Past).
     int nLockTimeFlags = 0;
     if (nHeight >= consensusParams.CSVHeight) {
-        assert(pindexPrev != nullptr);
-        nLockTimeFlags |= LOCKTIME_MEDIAN_TIME_PAST;
+        if (pindexPrev == nullptr) {
+            // Only valid for genesis block; otherwise something is wrong
+            if (block.GetHash() != consensusParams.hashGenesisBlock) {
+                assert(pindexPrev != nullptr);
+            }
+            // genesis: do not set LOCKTIME_MEDIAN_TIME_PAST (no median time past for block 0)
+        } else {
+            assert(pindexPrev != nullptr);
+            nLockTimeFlags |= LOCKTIME_MEDIAN_TIME_PAST;
+        }
     }
 
     int64_t nLockTimeCutoff = (nLockTimeFlags & LOCKTIME_MEDIAN_TIME_PAST)
@@ -5190,7 +5208,10 @@ static const uint64_t MEMPOOL_DUMP_VERSION = 1;
 bool LoadMempool(CTxMemPool& pool)
 {
     const CChainParams& chainparams = Params();
-    int64_t nExpiryTimeout = gArgs.GetArg("-mempoolexpiry", DEFAULT_MEMPOOL_EXPIRY) * 60 * 60;
+    // Mempool expiry is expressed in hours; convert to seconds to match
+    // the seconds-based timestamps stored in mempool.dat and the
+    // seconds-based nAcceptTime used by AcceptToMemoryPoolWithTime.
+    int64_t nExpiryTimeoutSec = gArgs.GetArg("-mempoolexpiry", DEFAULT_MEMPOOL_EXPIRY) * 60 * 60;
     FILE* filestr = fsbridge::fopen(GetDataDir() / "mempool.dat", "rb");
     CAutoFile file(filestr, SER_DISK, CLIENT_VERSION);
     if (file.IsNull()) {
@@ -5203,7 +5224,9 @@ bool LoadMempool(CTxMemPool& pool)
     int64_t failed = 0;
     int64_t already_there = 0;
     int64_t unbroadcast = 0;
-    int64_t nNow = GetTime();
+    // Use wall-clock time in seconds so comparisons with persisted
+    // mempool entry times (also in seconds) are consistent.
+    int64_t nNow = GetTime<std::chrono::seconds>().count();
 
     try {
         uint64_t version;
@@ -5226,7 +5249,9 @@ bool LoadMempool(CTxMemPool& pool)
                 pool.PrioritiseTransaction(tx->GetHash(), amountdelta);
             }
             TxValidationState state;
-            if (nTime > nNow - nExpiryTimeout) {
+            // nTime and nNow are both in seconds; entries older than
+            // nExpiryTimeoutSec seconds are discarded as expired.
+            if (nTime > nNow - nExpiryTimeoutSec) {
                 LOCK(cs_main);
                 AcceptToMemoryPoolWithTime(chainparams, pool, state, tx, nTime,
                                            nullptr /* plTxnReplaced */, false /* bypass_limits */,

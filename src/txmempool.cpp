@@ -1151,15 +1151,15 @@ CFeeRate CTxMemPool::GetMinFee(size_t sizelimit) const {
     if (!blockSinceLastRollingFeeBump || rollingMinimumFeeRate == 0)
         return CFeeRate(llround(rollingMinimumFeeRate));
 
-    int64_t time = GetTime();
-    if (time > lastRollingFeeUpdate + 10) {
-        double halflife = ROLLING_FEE_HALFLIFE;
+    int64_t time = GetTime(); // milliseconds
+    if (time > lastRollingFeeUpdate + 10 * 1000) { // 10 seconds in ms
+        double halflife_ms = ROLLING_FEE_HALFLIFE * 1000.0; // GetTime() returns ms
         if (DynamicMemoryUsage() < sizelimit / 4)
-            halflife /= 4;
+            halflife_ms /= 4;
         else if (DynamicMemoryUsage() < sizelimit / 2)
-            halflife /= 2;
+            halflife_ms /= 2;
 
-        rollingMinimumFeeRate = rollingMinimumFeeRate / pow(2.0, (time - lastRollingFeeUpdate) / halflife);
+        rollingMinimumFeeRate = rollingMinimumFeeRate / pow(2.0, (time - lastRollingFeeUpdate) / halflife_ms);
         lastRollingFeeUpdate = time;
 
         if (rollingMinimumFeeRate < (double)incrementalRelayFee.GetFeePerK() / 2) {

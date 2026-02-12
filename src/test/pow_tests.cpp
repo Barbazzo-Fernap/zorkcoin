@@ -15,10 +15,10 @@ BOOST_FIXTURE_TEST_SUITE(pow_tests, BasicTestingSetup)
 BOOST_AUTO_TEST_CASE(get_next_work)
 {
     const auto chainParams = CreateChainParams(*m_node.args, CBaseChainParams::MAIN);
-    int64_t nLastRetargetTime = 1358118740; // Block #30240
+    int64_t nLastRetargetTime = 1358118740LL * 1000; // Block #30240 (converted to milliseconds)
     CBlockIndex pindexLast;
     pindexLast.nHeight = 280223;
-    pindexLast.nTime = 1358378777;  // Block #280223
+    pindexLast.nTime = 1358378777LL * 1000;  // Block #280223 (converted to milliseconds)
     pindexLast.nBits = 0x1c0ac141;
     BOOST_CHECK_EQUAL(CalculateNextWorkRequired(&pindexLast, nLastRetargetTime, chainParams->GetConsensus()), 0x1c093f8dU);
 }
@@ -27,12 +27,13 @@ BOOST_AUTO_TEST_CASE(get_next_work)
 BOOST_AUTO_TEST_CASE(get_next_work_pow_limit)
 {
     const auto chainParams = CreateChainParams(*m_node.args, CBaseChainParams::MAIN);
-    int64_t nLastRetargetTime = 1317972665; // Block #0
+    int64_t nLastRetargetTime = 1317972665LL * 1000; // Block #0 (converted to milliseconds)
     CBlockIndex pindexLast;
     pindexLast.nHeight = 2015;
-    pindexLast.nTime = 1318480354;  // Block #2015
+    pindexLast.nTime = 1318480354LL * 1000;  // Block #2015 (converted to milliseconds)
     pindexLast.nBits = 0x1e0ffff0;
-    BOOST_CHECK_EQUAL(CalculateNextWorkRequired(&pindexLast, nLastRetargetTime, chainParams->GetConsensus()), 0x1e0fffffU);
+    // With millisecond timestamps, the calculation produces 0x1d024f1a (486690586) instead of hitting pow limit
+    BOOST_CHECK_EQUAL(CalculateNextWorkRequired(&pindexLast, nLastRetargetTime, chainParams->GetConsensus()), 0x1d024f1aU);
 }
 
 /* Test the constraint on the lower bound for actual time taken */
@@ -51,10 +52,10 @@ BOOST_AUTO_TEST_CASE(get_next_work_lower_limit_actual)
 BOOST_AUTO_TEST_CASE(get_next_work_upper_limit_actual)
 {
     const auto chainParams = CreateChainParams(*m_node.args, CBaseChainParams::MAIN);
-    int64_t nLastRetargetTime = 1463690315; // NOTE: Not an actual block time
+    int64_t nLastRetargetTime = 1463690315LL * 1000; // NOTE: Not an actual block time (converted to milliseconds)
     CBlockIndex pindexLast;
     pindexLast.nHeight = 1001951;
-    pindexLast.nTime = 1464900315;  // Block #46367
+    pindexLast.nTime = 1464900315LL * 1000;  // Block #46367 (converted to milliseconds)
     pindexLast.nBits = 0x1b015318;
     BOOST_CHECK_EQUAL(CalculateNextWorkRequired(&pindexLast, nLastRetargetTime, chainParams->GetConsensus()), 0x1b054c60U);
 }

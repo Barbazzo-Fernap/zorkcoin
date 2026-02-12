@@ -79,16 +79,18 @@ class PruneTest(BitcoinTestFramework):
 
         # Create nodes 0 and 1 to mine.
         # Create node 2 to test pruning.
-        self.full_node_default_args = ["-maxreceivebuffer=20000", "-checkblocks=5"]
+        # Disable MWEB: test uses base-only blocks (mine_large_blocks); with MWEB activated
+        # AcceptBlock fails with mweb-missing (extension block not found).
+        self.full_node_default_args = ["-maxreceivebuffer=20000", "-checkblocks=5", "-vbparams=mweb:-2:0"]
         # Create nodes 3 and 4 to test manual pruning (they will be re-started with manual pruning later)
         # Create nodes 5 to test wallet in prune mode, but do not connect
         self.extra_args = [
             self.full_node_default_args,
             self.full_node_default_args,
-            ["-maxreceivebuffer=20000", "-prune=550"],
-            ["-maxreceivebuffer=20000"],
-            ["-maxreceivebuffer=20000"],
-            ["-prune=550"],
+            ["-maxreceivebuffer=20000", "-prune=550", "-vbparams=mweb:-2:0"],
+            ["-maxreceivebuffer=20000", "-vbparams=mweb:-2:0"],
+            ["-maxreceivebuffer=20000", "-vbparams=mweb:-2:0"],
+            ["-prune=550", "-vbparams=mweb:-2:0"],
         ]
         self.rpc_timeout = 120
 
@@ -265,7 +267,9 @@ class PruneTest(BitcoinTestFramework):
 
         def height(index):
             if use_timestamp:
-                return node.getblockheader(node.getblockhash(index))["time"] + TIMESTAMP_WINDOW
+                # getblockheader returns time in milliseconds, TIMESTAMP_WINDOW is in seconds
+                block_time_ms = node.getblockheader(node.getblockhash(index))["time"]
+                return block_time_ms + (TIMESTAMP_WINDOW * 1000)  # Convert TIMESTAMP_WINDOW to milliseconds
             else:
                 return index
 

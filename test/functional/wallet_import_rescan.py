@@ -64,7 +64,10 @@ class Variant(collections.namedtuple("Variant", "call data address_type rescan p
                 "scriptPubKey": {
                     "address": self.address["address"]
                 } if self.call == Call.multiaddress else self.address["scriptPubKey"],
-                "timestamp": timestamp + TIMESTAMP_WINDOW + (1 if self.rescan == Rescan.late_timestamp else 0),
+                # timestamp from getblockheader is in milliseconds
+                # importmulti RPC accepts seconds (converts to ms internally), so convert to seconds
+                # TIMESTAMP_WINDOW is in seconds
+                "timestamp": (timestamp // 1000) + TIMESTAMP_WINDOW + (1 if self.rescan == Rescan.late_timestamp else 0),
                 "pubkeys": [self.address["pubkey"]] if self.data == Data.pub else [],
                 "keys": [self.key] if self.data == Data.priv else [],
                 "label": self.label,
@@ -132,7 +135,10 @@ IMPORT_NODES = [ImportNode(*fields) for fields in itertools.product((False, True
 # Rescans start at the earliest block up to 2 hours before the key timestamp.
 TIMESTAMP_WINDOW = 2 * 60 * 60
 
-AMOUNT_DUST = 0.00000546
+# Minimum send amount must be at least the node's dust threshold. Zorkcoin (like Litecoin)
+# uses DUST_RELAY_TX_FEE = 30000 (policy/policy.h), giving dust = 182*30000/1000 = 5460
+# base units = 0.0000546. The original 0.00000546 is Bitcoin's dust and is below this.
+AMOUNT_DUST = 0.0000546
 
 
 def get_rand_amount():
@@ -150,15 +156,17 @@ class ImportRescanTest(BitcoinTestFramework):
         self.skip_if_no_wallet()
 
     def setup_network(self):
-        self.extra_args = [[] for _ in range(self.num_nodes)]
+        # MWEB must be disabled for ALL nodes. With MWEB enabled, extension blocks require
+        # a peg-in transaction; this test uses legacy-only flows.
+        self.extra_args = [["-vbparams=mweb:-2:0"] for _ in range(self.num_nodes)]
         for i, import_node in enumerate(IMPORT_NODES, 2):
             if import_node.prune:
                 self.extra_args[i] += ["-prune=1"]
 
         self.add_nodes(self.num_nodes, extra_args=self.extra_args)
 
-        # Import keys with pruning disabled
-        self.start_nodes(extra_args=[[]] * self.num_nodes)
+        # Import keys with pruning disabled (all nodes already have mweb disabled in extra_args)
+        self.start_nodes()
         self.import_deterministic_coinbase_privkeys()
         self.stop_nodes()
 
@@ -184,10 +192,13 @@ class ImportRescanTest(BitcoinTestFramework):
         self.sync_all() # Conclude sync before calling setmocktime to avoid timeouts
 
         # Generate a block further in the future (past the rescan window).
+        # getblockheader returns time in milliseconds, TIMESTAMP_WINDOW is in seconds
         assert_equal(self.nodes[0].getrawmempool(), [])
+        block_time_ms = self.nodes[0].getblockheader(self.nodes[0].getbestblockhash())["time"]
+        future_time_ms = block_time_ms + (TIMESTAMP_WINDOW * 1000) + 1000  # Add TIMESTAMP_WINDOW seconds + 1 second in milliseconds
         set_node_times(
             self.nodes,
-            self.nodes[0].getblockheader(self.nodes[0].getbestblockhash())["time"] + TIMESTAMP_WINDOW + 1,
+            future_time_ms // 1000,  # Convert to seconds for setmocktime
         )
         self.nodes[0].generate(1)
         self.sync_all()

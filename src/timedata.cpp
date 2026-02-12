@@ -41,6 +41,11 @@ int64_t GetAdjustedTime()
 void AddTimeData(const CNetAddr& ip, int64_t nOffsetSample)
 {
     LOCK(g_timeoffset_mutex);
+
+    // Convert from milliseconds to seconds for time offset calculations
+    // Time offsets are conceptually in seconds for P2P synchronization
+    int64_t nOffsetSampleSeconds = nOffsetSample / 1000;
+
     // Ignore duplicates
     static std::set<CNetAddr> setKnown;
     if (setKnown.size() == BITCOIN_TIMEDATA_MAX_SAMPLES)
@@ -50,8 +55,8 @@ void AddTimeData(const CNetAddr& ip, int64_t nOffsetSample)
 
     // Add data
     static CMedianFilter<int64_t> vTimeOffsets(BITCOIN_TIMEDATA_MAX_SAMPLES, 0);
-    vTimeOffsets.input(nOffsetSample);
-    LogPrint(BCLog::NET, "added time data, samples %d, offset %+d (%+d minutes)\n", vTimeOffsets.size(), nOffsetSample, nOffsetSample / 60);
+    vTimeOffsets.input(nOffsetSampleSeconds);
+    LogPrint(BCLog::NET, "added time data, samples %d, offset %+d (%+d minutes)\n", vTimeOffsets.size(), nOffsetSampleSeconds, nOffsetSampleSeconds / 60);
 
     // There is a known issue here (see issue #4521):
     //
@@ -76,7 +81,7 @@ void AddTimeData(const CNetAddr& ip, int64_t nOffsetSample)
         // Only let other nodes change our time by so much
         int64_t max_adjustment = std::max<int64_t>(0, gArgs.GetArg("-maxtimeadjustment", DEFAULT_MAX_TIME_ADJUSTMENT));
         if (nMedian >= -max_adjustment && nMedian <= max_adjustment) {
-            nTimeOffset = nMedian;
+            nTimeOffset = nMedian * 1000;  // Store in milliseconds for GetTimeOffset()
         } else {
             nTimeOffset = 0;
 
@@ -102,7 +107,7 @@ void AddTimeData(const CNetAddr& ip, int64_t nOffsetSample)
                 LogPrint(BCLog::NET, "%+d  ", n); /* Continued */
             }
             LogPrint(BCLog::NET, "|  "); /* Continued */
-            LogPrint(BCLog::NET, "nTimeOffset = %+d  (%+d minutes)\n", nTimeOffset, nTimeOffset / 60);
+            LogPrint(BCLog::NET, "nTimeOffset = %+d  (%+d minutes)\n", nTimeOffset / 1000, nTimeOffset / 1000 / 60);
         }
     }
 }

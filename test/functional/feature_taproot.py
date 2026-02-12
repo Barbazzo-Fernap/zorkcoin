@@ -1262,6 +1262,8 @@ class TaprootTest(BitcoinTestFramework):
         block = node.getblock(self.lastblockhash)
         self.lastblockheight = block['height']
         self.lastblocktime = block['time']
+        # nLockTime is 32-bit; time-based locktime uses Unix seconds. Node may return block time in ms (Zorkcoin).
+        self.lastblocktime_seconds = (block['time'] // 1000) if block['time'] > 0xFFFFFFFF else block['time']
 
         # Create transactions spending up to 50 of the wallet's inputs, with one output for each spender, and
         # one change output at the end. The transaction is constructed on the Python side to enable
@@ -1330,7 +1332,9 @@ class TaprootTest(BitcoinTestFramework):
             tx.nVersion = random.choice([1, 2, random.randint(-0x80000000, 0x7fffffff)])
             min_sequence = (tx.nVersion != 1 and tx.nVersion != 0) * 0x80000000  # The minimum sequence number to disable relative locktime
             if random.choice([True, False]):
-                tx.nLockTime = random.randrange(LOCKTIME_THRESHOLD, self.lastblocktime - 7200)  # all absolute locktimes in the past
+                # Time-based nLockTime: protocol uses 32-bit Unix seconds; use lastblocktime_seconds so we never exceed 32 bits
+                max_time_lock = min(0xFFFFFFFF, self.lastblocktime_seconds - 7200)
+                tx.nLockTime = random.randrange(LOCKTIME_THRESHOLD, max(LOCKTIME_THRESHOLD + 1, max_time_lock + 1))  # all absolute locktimes in the past
             else:
                 tx.nLockTime = random.randrange(self.lastblockheight + 1)  # all block heights in the past
 

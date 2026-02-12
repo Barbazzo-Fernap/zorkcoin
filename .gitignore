@@ -63,6 +63,7 @@ depends
 .dirstamp
 .libs
 .vscode
+.cursor/
 .*.swp
 *.*~*
 *.bak

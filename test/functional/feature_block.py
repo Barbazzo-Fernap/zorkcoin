@@ -82,7 +82,16 @@ class FullBlockTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
         self.setup_clean_chain = True
-        self.extra_args = [['-acceptnonstdtxn=1']]  # This is a consensus block test, we don't care about tx policy
+        self.extra_args = [[
+            '-acceptnonstdtxn=1',  # This is a consensus block test, we don't care about tx policy
+            # Align buried soft-fork activation on regtest with Litecoin’s default regtest heights
+            # (see CRegTestParams in Litecoin’s chainparams.cpp):
+            '-testactivationheight=bip34@500',     # BIP34 (HEIGHTINCB) at 500
+            '-testactivationheight=dersig@1251',   # BIP66 (DERSIG) at 1251
+            '-testactivationheight=cltv@1351',     # BIP65 (CLTV) at 1351
+            '-testactivationheight=csv@432',       # CSV at 432
+            '-vbparams=mweb:-2:0',  # Disable MWEB versionbits for this test.
+        ]]
 
     def run_test(self):
         node = self.nodes[0]  # convenience reference to the node
@@ -95,8 +104,10 @@ class FullBlockTest(BitcoinTestFramework):
         self.coinbase_pubkey = self.coinbase_key.get_pubkey().get_bytes()
         self.tip = None
         self.blocks = {}
-        self.genesis_hash = int(self.nodes[0].getbestblockhash(), 16)
+        genesis_hash_hex = self.nodes[0].getbestblockhash()
+        self.genesis_hash = int(genesis_hash_hex, 16)
         self.block_heights[self.genesis_hash] = 0
+        self.genesis_hash_hex = genesis_hash_hex
         self.spendable_outputs = []
 
         # Create a new block
@@ -634,17 +645,24 @@ class FullBlockTest(BitcoinTestFramework):
         self.log.info("Reject a block with invalid work")
         self.move_tip(44)
         b47 = self.next_block(47)
-        target = uint256_from_compact(b47.nBits)
-        while b47.scrypt256 <= target:
-            # Rehash nonces until an invalid too-high-hash block is found.
-            b47.nNonce += 1
-            b47.rehash()
+        # Litecoin mutates the block's PoW hash directly (via scrypt256) until it
+        # exceeds the target. Under Zorkcoin's HeavyHash-based PoW, the Python-
+        # side kheavyhash256 helper does not exactly match the node's C++ PoW,
+        # so that approach can produce blocks the node still accepts.
+        #
+        # Instead, make the work invalid in a way that the node will *always*
+        # recognize: give the block an invalid difficulty field. Any failure in
+        # CheckProofOfWork (including malformed nBits) maps to the same
+        # "high-hash" rejection reason in CheckBlockHeader.
+        b47.nBits = 0
+        b47.rehash()  # header changed, so update the hash
         self.send_blocks([b47], False, force_send=True, reject_reason='high-hash', reconnect=True)
 
         self.log.info("Reject a block with a timestamp >2 hours in the future")
         self.move_tip(44)
         b48 = self.next_block(48)
-        b48.nTime = int(time.time()) + 60 * 60 * 3
+        # Zorkcoin uses milliseconds for block nTime; create a block 3 hours in the future
+        b48.nTime = int(time.time() * 1000) + 60 * 60 * 3 * 1000
         # Header timestamp has changed. Re-solve the block.
         b48.solve()
         self.send_blocks([b48], False, force_send=True, reject_reason='time-too-new')
@@ -689,7 +707,10 @@ class FullBlockTest(BitcoinTestFramework):
 
         self.log.info("Reject a block with timestamp before MedianTimePast")
         b54 = self.next_block(54, spend=out[15])
-        b54.nTime = b35.nTime - 1
+        # Zorkcoin: nTime is in milliseconds. Step back a full second (1000 ms)
+        # relative to b35 while preserving the millisecond offset, so the block
+        # clearly predates MedianTimePast in the same units.
+        b54.nTime = b35.nTime - 1000
         b54.solve()
         self.send_blocks([b54], False, force_send=True, reject_reason='time-too-old', reconnect=True)
 
@@ -1329,10 +1350,13 @@ class FullBlockTest(BitcoinTestFramework):
     def next_block(self, number, spend=None, additional_coinbase_value=0, script=CScript([OP_TRUE]), *, version=0x20000000):
         if self.tip is None:
             base_block_hash = self.genesis_hash
-            block_time = int(time.time()) + 1
+            # Litecoin uses int(time.time()) + 1 (seconds). Zorkcoin stores header times in
+            # milliseconds, so keep the same “one second apart” semantics but in ms.
+            block_time = int(time.time()) * 1000 + 1000
         else:
             base_block_hash = self.tip.sha256
-            block_time = self.tip.nTime + 1
+            # Advance block time by one second (1000 ms) per block, mirroring Litecoin.
+            block_time = self.tip.nTime + 1000
         # First create the coinbase
         height = self.block_heights[base_block_hash] + 1
         coinbase = create_coinbase(height, self.coinbase_pubkey)

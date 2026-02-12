@@ -1196,7 +1196,10 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     nMaxDatacarrierBytes = args.GetArg("-datacarriersize", nMaxDatacarrierBytes);
 
     // Option to startup with mocktime set (used for regression testing):
-    SetMockTime(args.GetArg("-mocktime", 0)); // SetMockTime(0) is a no-op
+    // -mocktime is in seconds for compatibility with setmocktime RPC and existing tests;
+    // GetTime() returns milliseconds, so convert before calling SetMockTime.
+    const int64_t mocktime_arg = args.GetArg("-mocktime", 0);
+    SetMockTime(mocktime_arg != 0 ? mocktime_arg * 1000 : 0);
 
     if (args.GetBoolArg("-peerbloomfilters", DEFAULT_PEERBLOOMFILTERS))
         nLocalServices = ServiceFlags(nLocalServices | NODE_BLOOM);
@@ -1743,7 +1746,7 @@ bool AppInitMain(const util::Ref& context, NodeContext& node, interfaces::BlockA
 
                         const CBlockIndex* tip = chainstate->m_chain.Tip();
                         RPCNotifyBlockChange(tip);
-                        if (tip && tip->nTime > GetAdjustedTime() + 2 * 60 * 60) {
+                        if (tip && tip->nTime > GetAdjustedTime() + 2 * 60 * 60 * 1000) {
                             strLoadError = _("The block database contains a block which appears to be from the future. "
                                     "This may be due to your computer's date and time being set incorrectly. "
                                     "Only rebuild the block database if you are sure that your computer's date and time are correct");

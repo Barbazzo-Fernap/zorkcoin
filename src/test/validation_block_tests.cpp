@@ -62,7 +62,7 @@ struct TestSubscriber final : public CValidationInterface {
 std::shared_ptr<CBlock> MinerTestingSetup::Block(const uint256& prev_hash, int height)
 {
     static int i = 0;
-    static uint64_t time = Params().GenesisBlock().nTime;
+    static uint64_t time = Params().GenesisBlock().nTime; // nTime is in milliseconds
 
     CScript pubKey;
     pubKey << i++ << OP_TRUE;
@@ -70,7 +70,7 @@ std::shared_ptr<CBlock> MinerTestingSetup::Block(const uint256& prev_hash, int h
     auto ptemplate = BlockAssembler(*m_node.mempool, Params()).CreateNewBlock(pubKey);
     auto pblock = std::make_shared<CBlock>(ptemplate->block);
     pblock->hashPrevBlock = prev_hash;
-    pblock->nTime = ++time;
+    pblock->nTime = ++time; // Increment by 1 millisecond (nTime is in milliseconds)
 
     pubKey.clear();
     {

@@ -14,20 +14,20 @@ BOOST_FIXTURE_TEST_SUITE(logging_tests, BasicTestingSetup)
 
 BOOST_AUTO_TEST_CASE(logging_timer)
 {
-
-    SetMockTime(1);
+    // SetMockTime expects milliseconds
+    SetMockTime(1000);  // 1 second
     auto sec_timer = BCLog::Timer<std::chrono::seconds>("tests", "end_msg");
-    SetMockTime(2);
+    SetMockTime(2000);  // 2 seconds
     BOOST_CHECK_EQUAL(sec_timer.LogMsg("test secs"), "tests: test secs (1.00s)");
 
-    SetMockTime(1);
+    SetMockTime(1000);
     auto ms_timer = BCLog::Timer<std::chrono::milliseconds>("tests", "end_msg");
-    SetMockTime(2);
+    SetMockTime(2000);
     BOOST_CHECK_EQUAL(ms_timer.LogMsg("test ms"), "tests: test ms (1000.00ms)");
 
-    SetMockTime(1);
+    SetMockTime(1000);
     auto micro_timer = BCLog::Timer<std::chrono::microseconds>("tests", "end_msg");
-    SetMockTime(2);
+    SetMockTime(2000);
     BOOST_CHECK_EQUAL(micro_timer.LogMsg("test micros"), "tests: test micros (1000000.00μs)");
 
     SetMockTime(0);

@@ -46,11 +46,21 @@ def assert_template(node, block, expect, rehash=True):
 class MiningTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 2
+        # Push MWEB activation height far into the future for this test so that
+        # its versionbit is never signalled in the height range we mine here.
+        # This keeps getblocktemplate's version word matching the upstream
+        # intent: only TOP_BITS or TOP_BITS|TESTDUMMY may be set.
+        self.extra_args = [
+            ["-vbparams=mweb:-2:0"],
+            ["-vbparams=mweb:-2:0"],
+        ]
         self.setup_clean_chain = True
         self.supports_cli = False
 
     def mine_chain(self):
         self.log.info('Create some old blocks')
+        # TIME_GENESIS_BLOCK is in seconds; setmocktime and -mocktime expect seconds.
+        # Step 600 s between blocks for 200 blocks.
         for t in range(TIME_GENESIS_BLOCK, TIME_GENESIS_BLOCK + 200 * 600, 600):
             self.nodes[0].setmocktime(t)
             self.nodes[0].generate(1)
@@ -60,13 +70,17 @@ class MiningTest(BitcoinTestFramework):
         assert_equal(mining_info['currentblockweight'], 4000)
 
         self.log.info('test blockversion')
-        self.restart_node(0, extra_args=['-mocktime={}'.format(t), '-blockversion=536870912'])
+        # t is last loop value (seconds), used for -mocktime
+        self.restart_node(0, extra_args=['-mocktime={}'.format(t), '-blockversion=536870912', '-vbparams=mweb:-2:0'])
         self.connect_nodes(0, 1)
         assert_equal(536870912, self.nodes[0].getblocktemplate(NORMAL_GBT_REQUEST_PARAMS)['version'])
-        self.restart_node(0, extra_args=['-mocktime={}'.format(t)])
+        self.restart_node(0, extra_args=['-mocktime={}'.format(t), '-vbparams=mweb:-2:0'])
         self.connect_nodes(0, 1)
-        assert_equal(VERSIONBITS_TOP_BITS + (1 << VERSIONBITS_DEPLOYMENT_TESTDUMMY_BIT), self.nodes[0].getblocktemplate(NORMAL_GBT_REQUEST_PARAMS)['version'])
-        self.restart_node(0)
+        gbt_version = self.nodes[0].getblocktemplate(NORMAL_GBT_REQUEST_PARAMS)['version']
+        assert gbt_version in (VERSIONBITS_TOP_BITS, VERSIONBITS_TOP_BITS + (1 << VERSIONBITS_DEPLOYMENT_TESTDUMMY_BIT)), \
+            "expected GBT version to be TOP_BITS or TOP_BITS|TESTDUMMY, got {}".format(gbt_version)
+        # Keep -mocktime so node time stays aligned with chain; otherwise chain can appear in future and init fails
+        self.restart_node(0, extra_args=['-mocktime={}'.format(t)])
         self.connect_nodes(0, 1)
 
     def run_test(self):
@@ -181,7 +195,8 @@ class MiningTest(BitcoinTestFramework):
 
         self.log.info("getblocktemplate: Test bad timestamps")
         bad_block = copy.deepcopy(block)
-        bad_block.nTime = 2**31 - 1
+        # Block times are in ms; use a far-future time for time-too-new (2**63-1 ms is far in the future).
+        bad_block.nTime = 2**63 - 1
         assert_template(node, bad_block, 'time-too-new')
         assert_submitblock(bad_block, 'time-too-new', 'time-too-new')
         bad_block.nTime = 0

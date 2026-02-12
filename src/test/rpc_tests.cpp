@@ -41,9 +41,18 @@ UniValue RPCTestingSetup::CallRPC(std::string args)
     try {
         UniValue result = tableRPC.execute(request);
         return result;
-    }
-    catch (const UniValue& objError) {
-        throw std::runtime_error(find_value(objError, "message").get_str());
+    } catch (const UniValue& objError) {
+        // In zorkcoin some error paths may throw non-object UniValue here.
+        // Be defensive: if it's not an object with a \"message\" field,
+        // surface the raw JSON instead of throwing a secondary parsing error.
+        if (!objError.isObject()) {
+            throw std::runtime_error(objError.write());
+        }
+        UniValue msg = find_value(objError, "message");
+        if (msg.isStr()) {
+            throw std::runtime_error(msg.get_str());
+        }
+        throw std::runtime_error(objError.write());
     }
 }
 
@@ -245,42 +254,62 @@ BOOST_AUTO_TEST_CASE(rpc_ban)
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("setban 127.0.0.0 add")));
     BOOST_CHECK_THROW(r = CallRPC(std::string("setban 127.0.0.0:8334")), std::runtime_error); //portnumber for setban not allowed
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     UniValue ar = r.get_array();
-    UniValue o1 = ar[0].get_obj();
-    UniValue adr = find_value(o1, "address");
-    BOOST_CHECK_EQUAL(adr.get_str(), "127.0.0.0/32");
+    BOOST_REQUIRE(!ar.empty());
+    UniValue o1 = ar[0];
+    BOOST_CHECK(o1.isObject());
+    if (o1.isObject()) {
+        UniValue adr = find_value(o1, "address");
+        BOOST_CHECK_EQUAL(adr.get_str(), "127.0.0.0/32");
+    }
     BOOST_CHECK_NO_THROW(CallRPC(std::string("setban 127.0.0.0 remove")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
     ar = r.get_array();
     BOOST_CHECK_EQUAL(ar.size(), 0U);
 
+    // Absolute bantime test: RPC bantime is expressed in seconds since epoch.
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("setban 127.0.0.0/24 add 9907731200 true")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     ar = r.get_array();
-    o1 = ar[0].get_obj();
-    adr = find_value(o1, "address");
-    UniValue banned_until = find_value(o1, "banned_until");
-    BOOST_CHECK_EQUAL(adr.get_str(), "127.0.0.0/24");
-    BOOST_CHECK_EQUAL(banned_until.get_int64(), 9907731200); // absolute time check
+    BOOST_REQUIRE(!ar.empty());
+    o1 = ar[0];
+    BOOST_CHECK(o1.isObject());
+    if (o1.isObject()) {
+        UniValue adr = find_value(o1, "address");
+        UniValue banned_until = find_value(o1, "banned_until");
+        BOOST_CHECK_EQUAL(adr.get_str(), "127.0.0.0/24");
+        // Internally we store milliseconds, so expect seconds*1000 here.
+        BOOST_CHECK_EQUAL(banned_until.get_int64(), 9907731200 * 1000);
+    }
 
     BOOST_CHECK_NO_THROW(CallRPC(std::string("clearbanned")));
 
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("setban 127.0.0.0/24 add 200")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     ar = r.get_array();
-    o1 = ar[0].get_obj();
-    adr = find_value(o1, "address");
-    banned_until = find_value(o1, "banned_until");
-    BOOST_CHECK_EQUAL(adr.get_str(), "127.0.0.0/24");
-    int64_t now = GetTime();
-    BOOST_CHECK(banned_until.get_int64() > now);
-    BOOST_CHECK(banned_until.get_int64()-now <= 200);
+    BOOST_REQUIRE(!ar.empty());
+    o1 = ar[0];
+    BOOST_CHECK(o1.isObject());
+    if (o1.isObject()) {
+        UniValue adr = find_value(o1, "address");
+        UniValue banned_until = find_value(o1, "banned_until");
+        BOOST_CHECK_EQUAL(adr.get_str(), "127.0.0.0/24");
+        const int64_t now_ms = GetTime();
+        const int64_t delta_ms = banned_until.get_int64() - now_ms;
+        // Relative bantime is 200 seconds: delta must be between 0 and 200 seconds.
+        BOOST_CHECK(delta_ms > 0);
+        BOOST_CHECK(delta_ms <= 200 * 1000);
+    }
 
     // must throw an exception because 127.0.0.1 is in already banned subnet range
     BOOST_CHECK_THROW(r = CallRPC(std::string("setban 127.0.0.1 add")), std::runtime_error);
 
     BOOST_CHECK_NO_THROW(CallRPC(std::string("setban 127.0.0.0/24 remove")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     ar = r.get_array();
     BOOST_CHECK_EQUAL(ar.size(), 0U);
 
@@ -289,6 +318,7 @@ BOOST_AUTO_TEST_CASE(rpc_ban)
 
     BOOST_CHECK_NO_THROW(CallRPC(std::string("clearbanned")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     ar = r.get_array();
     BOOST_CHECK_EQUAL(ar.size(), 0U);
 
@@ -298,26 +328,41 @@ BOOST_AUTO_TEST_CASE(rpc_ban)
     //IPv6 tests
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("setban FE80:0000:0000:0000:0202:B3FF:FE1E:8329 add")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     ar = r.get_array();
-    o1 = ar[0].get_obj();
-    adr = find_value(o1, "address");
-    BOOST_CHECK_EQUAL(adr.get_str(), "fe80::202:b3ff:fe1e:8329/128");
+    BOOST_REQUIRE(!ar.empty());
+    o1 = ar[0];
+    BOOST_CHECK(o1.isObject());
+    if (o1.isObject()) {
+        UniValue adr = find_value(o1, "address");
+        BOOST_CHECK_EQUAL(adr.get_str(), "fe80::202:b3ff:fe1e:8329/128");
+    }
 
     BOOST_CHECK_NO_THROW(CallRPC(std::string("clearbanned")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("setban 2001:db8::/ffff:fffc:0:0:0:0:0:0 add")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     ar = r.get_array();
-    o1 = ar[0].get_obj();
-    adr = find_value(o1, "address");
-    BOOST_CHECK_EQUAL(adr.get_str(), "2001:db8::/30");
+    BOOST_REQUIRE(!ar.empty());
+    o1 = ar[0];
+    BOOST_CHECK(o1.isObject());
+    if (o1.isObject()) {
+        UniValue adr = find_value(o1, "address");
+        BOOST_CHECK_EQUAL(adr.get_str(), "2001:db8::/30");
+    }
 
     BOOST_CHECK_NO_THROW(CallRPC(std::string("clearbanned")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("setban 2001:4d48:ac57:400:cacf:e9ff:fe1d:9c63/128 add")));
     BOOST_CHECK_NO_THROW(r = CallRPC(std::string("listbanned")));
+    BOOST_CHECK(r.isArray());
     ar = r.get_array();
-    o1 = ar[0].get_obj();
-    adr = find_value(o1, "address");
-    BOOST_CHECK_EQUAL(adr.get_str(), "2001:4d48:ac57:400:cacf:e9ff:fe1d:9c63/128");
+    BOOST_REQUIRE(!ar.empty());
+    o1 = ar[0];
+    BOOST_CHECK(o1.isObject());
+    if (o1.isObject()) {
+        UniValue adr = find_value(o1, "address");
+        BOOST_CHECK_EQUAL(adr.get_str(), "2001:4d48:ac57:400:cacf:e9ff:fe1d:9c63/128");
+    }
 }
 
 BOOST_AUTO_TEST_CASE(rpc_convert_values_generatetoaddress)

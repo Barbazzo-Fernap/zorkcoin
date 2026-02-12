@@ -37,7 +37,8 @@ static void CreateAddresses()
 
         CAddress ret(CService(addr, port), NODE_NETWORK);
 
-        ret.nTime = GetAdjustedTime();
+        // CAddress.nTime is uint32_t in seconds, GetAdjustedTime() returns milliseconds
+        ret.nTime = GetAdjustedTime() / 1000;
 
         return ret;
     };

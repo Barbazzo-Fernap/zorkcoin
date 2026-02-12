@@ -607,17 +607,21 @@ void CWallet::AddToSpends(const uint256& wtxid)
 
 void CWallet::AddMWEBOrigins(const CWalletTx& wtx)
 {
+    size_t n_out = 0, n_kern = 0;
     for (const mw::Hash& output_id : wtx.tx->mweb_tx.GetOutputIDs()) {
         mapOutputsMWEB.insert(std::make_pair(output_id, wtx.GetHash()));
+        n_out++;
     }
 
     if (wtx.mweb_wtx_info && wtx.mweb_wtx_info->received_coin) {
         const mw::Hash& output_id = wtx.mweb_wtx_info->received_coin->output_id;
         mapOutputsMWEB.insert(std::make_pair(output_id, wtx.GetHash()));
+        n_out++;
     }
 
     for (const mw::Hash& kernel_id : wtx.tx->mweb_tx.GetKernelIDs()) {
         mapKernelsMWEB.insert(std::make_pair(kernel_id, wtx.GetHash()));
+        n_kern++;
     }
 }
 
@@ -2060,7 +2064,14 @@ int64_t CWallet::RescanFromTime(int64_t startTime, const WalletRescanReserver& r
     // to be scanned.
     int start_height = 0;
     uint256 start_block;
-    bool start = chain().findFirstBlockWithTimeAndHeight(startTime - TIMESTAMP_WINDOW, 0, FoundBlock().hash(start_block).height(start_height));
+    const int64_t min_time = startTime - TIMESTAMP_WINDOW;
+    bool start = chain().findFirstBlockWithTimeAndHeight(min_time, 0, FoundBlock().hash(start_block).height(start_height));
+
+    int64_t start_block_time = 0;
+    if (start) {
+        CHECK_NONFATAL(chain().findBlock(start_block, FoundBlock().maxTime(start_block_time)));
+    }
+
     WalletLogPrintf("%s: Rescanning last %i blocks\n", __func__, start ? WITH_LOCK(cs_wallet, return GetLastBlockHeight()) - start_height + 1 : 0);
 
     if (start) {
@@ -2537,7 +2548,7 @@ void CWallet::ResendWalletTransactions()
     if (GetTime() < nNextResend || !fBroadcastTransactions) return;
     bool fFirst = (nNextResend == 0);
     // resend 12-36 hours from now, ~1 day on average.
-    nNextResend = GetTime() + (12 * 60 * 60) + GetRand(24 * 60 * 60);
+    nNextResend = GetTime() + (12 * 60 * 60 * 1000) + GetRand(24 * 60 * 60 * 1000);
     if (fFirst) return;
 
     int submitted_tx_count = 0;
@@ -2551,7 +2562,7 @@ void CWallet::ResendWalletTransactions()
             // Attempt to rebroadcast all txes more than 5 minutes older than
             // the last block. SubmitMemoryPoolAndRelay() will not rebroadcast
             // any confirmed or conflicting txs.
-            if (wtx.nTimeReceived > m_best_block_time - 5 * 60) continue;
+            if (wtx.nTimeReceived > m_best_block_time - 5 * 60 * 1000) continue;
             std::string unused_err_string;
             if (wtx.SubmitMemoryPoolAndRelay(unused_err_string, true)) ++submitted_tx_count;
         }
@@ -3701,9 +3712,9 @@ void CWallet::GetKeyBirthTimes(std::map<CKeyID, int64_t>& mapKeyBirth) const {
  * https://bitcointalk.org/?topic=54527, or
  * https://github.com/bitcoin/bitcoin/pull/1393.
  */
-unsigned int CWallet::ComputeTimeSmart(const CWalletTx& wtx) const
+uint64_t CWallet::ComputeTimeSmart(const CWalletTx& wtx) const
 {
-    unsigned int nTimeSmart = wtx.nTimeReceived;
+    uint64_t nTimeSmart = wtx.nTimeReceived;
     if (!wtx.isUnconfirmed() && !wtx.isAbandoned()) {
         int64_t blocktime;
         if (chain().findBlock(wtx.m_confirm.hashBlock, FoundBlock().time(blocktime))) {
@@ -3711,7 +3722,7 @@ unsigned int CWallet::ComputeTimeSmart(const CWalletTx& wtx) const
             int64_t latestEntry = 0;
 
             // Tolerate times up to the last timestamp in the wallet not more than 5 minutes into the future
-            int64_t latestTolerated = latestNow + 300;
+            int64_t latestTolerated = latestNow + 300 * 1000;
             const TxItems& txOrdered = wtxOrdered;
             for (auto it = txOrdered.rbegin(); it != txOrdered.rend(); ++it) {
                 CWalletTx* const pwtx = it->second;

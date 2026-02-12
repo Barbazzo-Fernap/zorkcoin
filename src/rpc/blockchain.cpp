@@ -567,6 +567,7 @@ static void entryToJSON(const CTxMemPool& pool, UniValue& info, const CTxMemPool
     info.pushKV("mwebweight", (int)e.GetMWEBWeight());
     info.pushKV("fee", ValueFromAmount(e.GetFee()));
     info.pushKV("modifiedfee", ValueFromAmount(e.GetModifiedFee()));
+    // RPC "time" is in seconds for compatibility with setmocktime; entry stores seconds
     info.pushKV("time", count_seconds(e.GetTime()));
     info.pushKV("height", (int)e.GetHeight());
     info.pushKV("descendantcount", e.GetCountWithDescendants());
@@ -1170,7 +1171,8 @@ static RPCHelpMan pruneblockchain()
 
     LOCK(cs_main);
 
-    int heightParam = request.params[0].get_int();
+    // Use get_int64(): when invoked with a timestamp (e.g. Zorkcoin ms), the value exceeds 32-bit range.
+    int64_t heightParam = request.params[0].get_int64();
     if (heightParam < 0)
         throw JSONRPCError(RPC_INVALID_PARAMETER, "Negative block height.");
 
@@ -1849,7 +1851,8 @@ static RPCHelpMan getchaintxstats()
         [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
 {
     const CBlockIndex* pindex;
-    int blockcount = 30 * 24 * 60 * 60 / Params().GetConsensus().nPowTargetSpacing; // By default: 1 month
+    // nPowTargetSpacing is in milliseconds; 1 month = 30*24*60*60 seconds (use int64_t to avoid overflow)
+    int blockcount = (int)((int64_t)30 * 24 * 60 * 60 * 1000 / Params().GetConsensus().nPowTargetSpacing); // By default: 1 month
 
     if (request.params[1].isNull()) {
         LOCK(cs_main);
@@ -1890,9 +1893,11 @@ static RPCHelpMan getchaintxstats()
     ret.pushKV("window_block_count", blockcount);
     if (blockcount > 0) {
         ret.pushKV("window_tx_count", nTxDiff);
-        ret.pushKV("window_interval", nTimeDiff);
+        // RPC presents time in seconds at the boundary (block nTime is ms internally)
+        ret.pushKV("window_interval", nTimeDiff / 1000);
         if (nTimeDiff > 0) {
-            ret.pushKV("txrate", ((double)nTxDiff) / nTimeDiff);
+            // txrate = transactions per second (nTimeDiff is in milliseconds)
+            ret.pushKV("txrate", ((double)nTxDiff) * 1000.0 / nTimeDiff);
         }
     }
 

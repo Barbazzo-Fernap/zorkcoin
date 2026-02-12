@@ -50,6 +50,8 @@ class ListWalletTransactionsTest(BitcoinTestFramework):
         blockhash = node0.generate(1)[0]
         blockheight = node0.getblockheader(blockhash)['height']
         self.sync_all()
+        node0.syncwithvalidationinterfacequeue()
+        node1.syncwithvalidationinterfacequeue()
         assert_array_result(node0.listwallettransactions(),
                             {"txid": txid},
                             {"type": "SendToAddress", "amount": Decimal("-0.1"), "confirmations": 1, "blockhash": blockhash, "blockheight": blockheight})
@@ -74,7 +76,7 @@ class ListWalletTransactionsTest(BitcoinTestFramework):
         blockhash = node0.generate(1)[0]
         blockheight = node0.getblockheader(blockhash)['height']
         self.sync_all()
-
+        node0.syncwithvalidationinterfacequeue()
         assert_array_result(node0.listwallettransactions(),
                             {"txid": txid, "type": "SendToSelf"},
                             {"amount": Decimal("0.4"), "confirmations": 1, "blockhash": blockhash, "blockheight": blockheight})
@@ -94,6 +96,8 @@ class ListWalletTransactionsTest(BitcoinTestFramework):
         blockhash = node0.generate(1)[0]
         blockheight = node0.getblockheader(blockhash)['height']
         self.sync_all()
+        node0.syncwithvalidationinterfacequeue()
+        node1.syncwithvalidationinterfacequeue()
         assert_array_result(node0.listwallettransactions(txid),
                             {"txid": txid},
                             {"type": "SendToAddress", "amount": Decimal("-5.0"), "confirmations": 1, "blockheight": blockheight, "address": node1_mweb_addr})
@@ -117,6 +121,8 @@ class ListWalletTransactionsTest(BitcoinTestFramework):
         blockhash = node0.generate(1)[0]
         blockheight = node0.getblockheader(blockhash)['height']
         self.sync_all()
+        node0.syncwithvalidationinterfacequeue()
+        node1.syncwithvalidationinterfacequeue()
         assert_array_result(node1.listwallettransactions(),
                             {"address": node0_addr},
                             {"txid": txid, "type": "SendToAddress", "amount": Decimal("-3.0"), "confirmations": 1, "blockheight": blockheight})
@@ -136,7 +142,8 @@ class ListWalletTransactionsTest(BitcoinTestFramework):
         self.connect_nodes(2, 0)
         self.connect_nodes(2, 1)
         self.sync_all()
-
+        node1.syncwithvalidationinterfacequeue()
+        node2.syncwithvalidationinterfacequeue()
         assert_array_result(node1.listwallettransactions(),
                             {"address": node2_addr},
                             {"txid": txid, "type": "SendToAddress", "amount": Decimal("-1.0"), "confirmations": 1, "blockheight": blockheight})
