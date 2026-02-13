@@ -143,7 +143,11 @@ TESTS = $(am__EXEEXT_10)
 @ENABLE_WALLET_TRUE@am__append_9 = wallet/init.cpp
 @ENABLE_WALLET_FALSE@am__append_10 = dummywallet.cpp
 @USE_SQLITE_TRUE@am__append_11 = wallet/sqlite.cpp
-@USE_ASM_TRUE@am__append_12 = crypto/sha256_sse4.cpp
+@USE_ASM_TRUE@am__append_12 = crypto/sha256_sse4.cpp \
+@USE_ASM_TRUE@	crypto/blake3/blake3_avx2.c \
+@USE_ASM_TRUE@	crypto/blake3/blake3_avx512.c \
+@USE_ASM_TRUE@	crypto/blake3/blake3_sse41.c \
+@USE_ASM_TRUE@	crypto/blake3/blake3_sse2.c
 @USE_LIBEVENT_TRUE@am__append_13 = util/url.cpp
 @GLIBC_BACK_COMPAT_TRUE@am__append_14 = compat/glibc_compat.cpp
 @GLIBC_BACK_COMPAT_TRUE@am__append_15 = $(COMPAT_LDFLAGS)
@@ -543,8 +547,14 @@ am__crypto_libbitcoin_crypto_base_a_SOURCES_DIST = crypto/aes.cpp \
 	libmw/include/mw/consensus/Params.h \
 	libmw/include/mw/common/Traits.h \
 	libmw/include/mw/common/Macros.h crypto/blake3/blake3.c \
-	crypto/sha256_sse4.cpp
-@USE_ASM_TRUE@am__objects_1 = crypto/libbitcoin_crypto_base_a-sha256_sse4.$(OBJEXT)
+	crypto/sha256_sse4.cpp crypto/blake3/blake3_avx2.c \
+	crypto/blake3/blake3_avx512.c crypto/blake3/blake3_sse41.c \
+	crypto/blake3/blake3_sse2.c
+@USE_ASM_TRUE@am__objects_1 = crypto/libbitcoin_crypto_base_a-sha256_sse4.$(OBJEXT) \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.$(OBJEXT) \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.$(OBJEXT) \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.$(OBJEXT) \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.$(OBJEXT)
 am_crypto_libbitcoin_crypto_base_a_OBJECTS =  \
 	crypto/libbitcoin_crypto_base_a-aes.$(OBJEXT) \
 	crypto/libbitcoin_crypto_base_a-chacha_poly_aead.$(OBJEXT) \
@@ -1434,7 +1444,9 @@ am__libbitcoinconsensus_la_SOURCES_DIST = support/cleanse.cpp \
 	libmw/include/mw/consensus/Params.h \
 	libmw/include/mw/common/Traits.h \
 	libmw/include/mw/common/Macros.h crypto/blake3/blake3.c \
-	crypto/sha256_sse4.cpp amount.h arith_uint256.cpp \
+	crypto/sha256_sse4.cpp crypto/blake3/blake3_avx2.c \
+	crypto/blake3/blake3_avx512.c crypto/blake3/blake3_sse41.c \
+	crypto/blake3/blake3_sse2.c amount.h arith_uint256.cpp \
 	arith_uint256.h consensus/merkle.cpp consensus/merkle.h \
 	consensus/params.h consensus/tx_check.cpp \
 	consensus/validation.h hash.cpp hash.h prevector.h \
@@ -1447,7 +1459,11 @@ am__libbitcoinconsensus_la_SOURCES_DIST = support/cleanse.cpp \
 	util/strencodings.cpp util/strencodings.h version.h \
 	compat/glibc_compat.cpp
 @USE_ASM_TRUE@am__objects_21 =  \
-@USE_ASM_TRUE@	crypto/libbitcoinconsensus_la-sha256_sse4.lo
+@USE_ASM_TRUE@	crypto/libbitcoinconsensus_la-sha256_sse4.lo \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoinconsensus_la-blake3_avx2.lo \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoinconsensus_la-blake3_avx512.lo \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoinconsensus_la-blake3_sse41.lo \
+@USE_ASM_TRUE@	crypto/blake3/libbitcoinconsensus_la-blake3_sse2.lo
 am__objects_22 = crypto/libbitcoinconsensus_la-aes.lo \
 	crypto/libbitcoinconsensus_la-chacha_poly_aead.lo \
 	crypto/libbitcoinconsensus_la-chacha20.lo \
@@ -3821,11 +3837,19 @@ am__depfiles_remade = ./$(DEPDIR)/libbitcoin_common_a-base58.Po \
 	crypto/$(DEPDIR)/libbitcoinconsensus_la-sha512.Plo \
 	crypto/$(DEPDIR)/libbitcoinconsensus_la-siphash.Plo \
 	crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3.Po \
+	crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Po \
+	crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Po \
 	crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_dispatch.Po \
 	crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_portable.Po \
+	crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Po \
+	crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Po \
 	crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3.Plo \
+	crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx2.Plo \
+	crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx512.Plo \
 	crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_dispatch.Plo \
 	crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_portable.Plo \
+	crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse2.Plo \
+	crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse41.Plo \
 	index/$(DEPDIR)/libbitcoin_server_a-base.Po \
 	index/$(DEPDIR)/libbitcoin_server_a-blockfilterindex.Po \
 	index/$(DEPDIR)/libbitcoin_server_a-txindex.Po \
@@ -7948,6 +7972,18 @@ crypto/blake3/libbitcoin_crypto_base_a-blake3.$(OBJEXT):  \
 	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
 crypto/libbitcoin_crypto_base_a-sha256_sse4.$(OBJEXT):  \
 	crypto/$(am__dirstamp) crypto/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.$(OBJEXT):  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.$(OBJEXT):  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.$(OBJEXT):  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.$(OBJEXT):  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
 
 crypto/libbitcoin_crypto_base.a: $(crypto_libbitcoin_crypto_base_a_OBJECTS) $(crypto_libbitcoin_crypto_base_a_DEPENDENCIES) $(EXTRA_crypto_libbitcoin_crypto_base_a_DEPENDENCIES) crypto/$(am__dirstamp)
 	$(AM_V_at)-rm -f crypto/libbitcoin_crypto_base.a
@@ -8919,6 +8955,18 @@ crypto/blake3/libbitcoinconsensus_la-blake3.lo:  \
 	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
 crypto/libbitcoinconsensus_la-sha256_sse4.lo: crypto/$(am__dirstamp) \
 	crypto/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoinconsensus_la-blake3_avx2.lo:  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoinconsensus_la-blake3_avx512.lo:  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoinconsensus_la-blake3_sse41.lo:  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
+crypto/blake3/libbitcoinconsensus_la-blake3_sse2.lo:  \
+	crypto/blake3/$(am__dirstamp) \
+	crypto/blake3/$(DEPDIR)/$(am__dirstamp)
 consensus/libbitcoinconsensus_la-merkle.lo: consensus/$(am__dirstamp) \
 	consensus/$(DEPDIR)/$(am__dirstamp)
 consensus/libbitcoinconsensus_la-tx_check.lo:  \
@@ -10627,11 +10675,19 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/$(DEPDIR)/libbitcoinconsensus_la-sha512.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/$(DEPDIR)/libbitcoinconsensus_la-siphash.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_dispatch.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_portable.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx2.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx512.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_dispatch.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_portable.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse2.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse41.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@index/$(DEPDIR)/libbitcoin_server_a-base.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@index/$(DEPDIR)/libbitcoin_server_a-blockfilterindex.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@index/$(DEPDIR)/libbitcoin_server_a-txindex.Po@am__quote@ # am--include-marker
@@ -11300,6 +11356,62 @@ crypto/blake3/libbitcoin_crypto_base_a-blake3.obj: crypto/blake3/blake3.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3.obj `if test -f 'crypto/blake3/blake3.c'; then $(CYGPATH_W) 'crypto/blake3/blake3.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3.c'; fi`
 
+crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.o: crypto/blake3/blake3_avx2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.o -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.o `test -f 'crypto/blake3/blake3_avx2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx2.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_avx2.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.o `test -f 'crypto/blake3/blake3_avx2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx2.c
+
+crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.obj: crypto/blake3/blake3_avx2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.obj -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.obj `if test -f 'crypto/blake3/blake3_avx2.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_avx2.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_avx2.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_avx2.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx2.obj `if test -f 'crypto/blake3/blake3_avx2.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_avx2.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_avx2.c'; fi`
+
+crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.o: crypto/blake3/blake3_avx512.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.o -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.o `test -f 'crypto/blake3/blake3_avx512.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx512.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_avx512.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.o `test -f 'crypto/blake3/blake3_avx512.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx512.c
+
+crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.obj: crypto/blake3/blake3_avx512.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.obj -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.obj `if test -f 'crypto/blake3/blake3_avx512.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_avx512.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_avx512.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_avx512.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_avx512.obj `if test -f 'crypto/blake3/blake3_avx512.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_avx512.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_avx512.c'; fi`
+
+crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.o: crypto/blake3/blake3_sse41.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.o -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.o `test -f 'crypto/blake3/blake3_sse41.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse41.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_sse41.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.o `test -f 'crypto/blake3/blake3_sse41.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse41.c
+
+crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.obj: crypto/blake3/blake3_sse41.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.obj -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.obj `if test -f 'crypto/blake3/blake3_sse41.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_sse41.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_sse41.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_sse41.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse41.obj `if test -f 'crypto/blake3/blake3_sse41.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_sse41.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_sse41.c'; fi`
+
+crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.o: crypto/blake3/blake3_sse2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.o -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.o `test -f 'crypto/blake3/blake3_sse2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse2.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_sse2.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.o `test -f 'crypto/blake3/blake3_sse2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse2.c
+
+crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.obj: crypto/blake3/blake3_sse2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.obj -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Tpo -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.obj `if test -f 'crypto/blake3/blake3_sse2.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_sse2.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_sse2.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Tpo crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_sse2.c' object='crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(crypto_libbitcoin_crypto_base_a_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoin_crypto_base_a-blake3_sse2.obj `if test -f 'crypto/blake3/blake3_sse2.c'; then $(CYGPATH_W) 'crypto/blake3/blake3_sse2.c'; else $(CYGPATH_W) '$(srcdir)/crypto/blake3/blake3_sse2.c'; fi`
+
 crypto/blake3/libbitcoinconsensus_la-blake3_dispatch.lo: crypto/blake3/blake3_dispatch.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoinconsensus_la-blake3_dispatch.lo -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_dispatch.Tpo -c -o crypto/blake3/libbitcoinconsensus_la-blake3_dispatch.lo `test -f 'crypto/blake3/blake3_dispatch.c' || echo '$(srcdir)/'`crypto/blake3/blake3_dispatch.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_dispatch.Tpo crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_dispatch.Plo
@@ -11320,6 +11432,34 @@ crypto/blake3/libbitcoinconsensus_la-blake3.lo: crypto/blake3/blake3.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3.c' object='crypto/blake3/libbitcoinconsensus_la-blake3.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoinconsensus_la-blake3.lo `test -f 'crypto/blake3/blake3.c' || echo '$(srcdir)/'`crypto/blake3/blake3.c
+
+crypto/blake3/libbitcoinconsensus_la-blake3_avx2.lo: crypto/blake3/blake3_avx2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoinconsensus_la-blake3_avx2.lo -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx2.Tpo -c -o crypto/blake3/libbitcoinconsensus_la-blake3_avx2.lo `test -f 'crypto/blake3/blake3_avx2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx2.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx2.Tpo crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx2.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_avx2.c' object='crypto/blake3/libbitcoinconsensus_la-blake3_avx2.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoinconsensus_la-blake3_avx2.lo `test -f 'crypto/blake3/blake3_avx2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx2.c
+
+crypto/blake3/libbitcoinconsensus_la-blake3_avx512.lo: crypto/blake3/blake3_avx512.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoinconsensus_la-blake3_avx512.lo -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx512.Tpo -c -o crypto/blake3/libbitcoinconsensus_la-blake3_avx512.lo `test -f 'crypto/blake3/blake3_avx512.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx512.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx512.Tpo crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx512.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_avx512.c' object='crypto/blake3/libbitcoinconsensus_la-blake3_avx512.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoinconsensus_la-blake3_avx512.lo `test -f 'crypto/blake3/blake3_avx512.c' || echo '$(srcdir)/'`crypto/blake3/blake3_avx512.c
+
+crypto/blake3/libbitcoinconsensus_la-blake3_sse41.lo: crypto/blake3/blake3_sse41.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoinconsensus_la-blake3_sse41.lo -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse41.Tpo -c -o crypto/blake3/libbitcoinconsensus_la-blake3_sse41.lo `test -f 'crypto/blake3/blake3_sse41.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse41.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse41.Tpo crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse41.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_sse41.c' object='crypto/blake3/libbitcoinconsensus_la-blake3_sse41.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoinconsensus_la-blake3_sse41.lo `test -f 'crypto/blake3/blake3_sse41.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse41.c
+
+crypto/blake3/libbitcoinconsensus_la-blake3_sse2.lo: crypto/blake3/blake3_sse2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT crypto/blake3/libbitcoinconsensus_la-blake3_sse2.lo -MD -MP -MF crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse2.Tpo -c -o crypto/blake3/libbitcoinconsensus_la-blake3_sse2.lo `test -f 'crypto/blake3/blake3_sse2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse2.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse2.Tpo crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse2.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='crypto/blake3/blake3_sse2.c' object='crypto/blake3/libbitcoinconsensus_la-blake3_sse2.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libbitcoinconsensus_la_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o crypto/blake3/libbitcoinconsensus_la-blake3_sse2.lo `test -f 'crypto/blake3/blake3_sse2.c' || echo '$(srcdir)/'`crypto/blake3/blake3_sse2.c
 
 .cc.o:
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
@@ -22262,11 +22402,19 @@ distclean: distclean-recursive
 	-rm -f crypto/$(DEPDIR)/libbitcoinconsensus_la-sha512.Plo
 	-rm -f crypto/$(DEPDIR)/libbitcoinconsensus_la-siphash.Plo
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Po
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_dispatch.Po
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_portable.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Po
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx2.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx512.Plo
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_dispatch.Plo
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_portable.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse2.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse41.Plo
 	-rm -f index/$(DEPDIR)/libbitcoin_server_a-base.Po
 	-rm -f index/$(DEPDIR)/libbitcoin_server_a-blockfilterindex.Po
 	-rm -f index/$(DEPDIR)/libbitcoin_server_a-txindex.Po
@@ -23057,11 +23205,19 @@ maintainer-clean: maintainer-clean-recursive
 	-rm -f crypto/$(DEPDIR)/libbitcoinconsensus_la-sha512.Plo
 	-rm -f crypto/$(DEPDIR)/libbitcoinconsensus_la-siphash.Plo
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx2.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_avx512.Po
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_dispatch.Po
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_portable.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse2.Po
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoin_crypto_base_a-blake3_sse41.Po
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx2.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_avx512.Plo
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_dispatch.Plo
 	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_portable.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse2.Plo
+	-rm -f crypto/blake3/$(DEPDIR)/libbitcoinconsensus_la-blake3_sse41.Plo
 	-rm -f index/$(DEPDIR)/libbitcoin_server_a-base.Po
 	-rm -f index/$(DEPDIR)/libbitcoin_server_a-blockfilterindex.Po
 	-rm -f index/$(DEPDIR)/libbitcoin_server_a-txindex.Po

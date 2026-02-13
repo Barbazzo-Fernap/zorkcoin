@@ -527,6 +527,10 @@ crypto_libbitcoin_crypto_base_a_SOURCES = \
 
 if USE_ASM
 crypto_libbitcoin_crypto_base_a_SOURCES += crypto/sha256_sse4.cpp
+crypto_libbitcoin_crypto_base_a_SOURCES += crypto/blake3/blake3_avx2.c
+crypto_libbitcoin_crypto_base_a_SOURCES += crypto/blake3/blake3_avx512.c
+crypto_libbitcoin_crypto_base_a_SOURCES += crypto/blake3/blake3_sse41.c
+crypto_libbitcoin_crypto_base_a_SOURCES += crypto/blake3/blake3_sse2.c
 endif
 
 crypto_libbitcoin_crypto_sse41_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
