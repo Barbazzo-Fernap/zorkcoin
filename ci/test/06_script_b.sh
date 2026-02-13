@@ -46,8 +46,8 @@ if [ "$RUN_FUNCTIONAL_TESTS" = "true" ]; then
   BEGIN_FOLD functional-tests
   DOCKER_EXEC apt install -y python3-pip
   DOCKER_EXEC pip3 install --upgrade pip setuptools wheel || true
-  # Try multiple approaches to install blake3 - Python 3.6 compatibility issues require fallbacks
-  DOCKER_EXEC bash -c "pip3 install blake3 --prefer-binary 2>/dev/null || pip3 install 'blake3<1.0' --prefer-binary 2>/dev/null || true"
+  # blake3 Python module installation may fail on older Python versions - don't block on it
+  DOCKER_EXEC pip3 install blake3 2>&1 | head -5 || echo "Note: blake3 pip install failed (Python 3.6 compatibility issue)"
   DOCKER_EXEC LD_LIBRARY_PATH=$DEPENDS_DIR/$HOST/lib ${TEST_RUNNER_ENV} test/functional/test_runner.py --ci $MAKEJOBS --tmpdirprefix "${BASE_SCRATCH_DIR}/test_runner/" --ansi --combinedlogslen=4000 --timeout-factor=${TEST_RUNNER_TIMEOUT_FACTOR} ${TEST_RUNNER_EXTRA} --quiet --failfast
   END_FOLD
 fi
