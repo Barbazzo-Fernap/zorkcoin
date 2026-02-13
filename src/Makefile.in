@@ -5949,7 +5949,7 @@ CLEANFILES = $(EXTRA_LIBRARIES) *.gcda *.gcno compat/*.gcda \
 	wallet/test/*.gcno zmq/*.gcda zmq/*.gcno obj/build.h \
 	$(am__append_48) $(am__append_52) $(am__append_62) \
 	$(am__append_69)
-EXTRA_DIST = $(CTAES_DIST) libmw wallet
+EXTRA_DIST = $(CTAES_DIST) libmw
 @EMBEDDED_LEVELDB_TRUE@LIBCRC32C_INT = crc32c/libcrc32c.a
 @EMBEDDED_LEVELDB_TRUE@LIBLEVELDB_SSE42_INT = leveldb/libleveldb_sse42.a
 @EMBEDDED_LEVELDB_TRUE@LIBCRC32C = $(LIBCRC32C_INT) $(am__append_29) \
