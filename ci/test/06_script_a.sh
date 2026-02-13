@@ -25,7 +25,7 @@ DOCKER_EXEC "${BASE_ROOT_DIR}/configure" --cache-file=config.cache $BITCOIN_CONF
 END_FOLD
 
 BEGIN_FOLD distdir
-DOCKER_EXEC make distdir VERSION=$HOST
+DOCKER_EXEC make distdir
 END_FOLD
 
 export P_CI_DIR="${BASE_BUILD_DIR}/zorkcoin-$HOST"
