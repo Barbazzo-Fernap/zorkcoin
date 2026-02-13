@@ -22,6 +22,7 @@ endif
 
 BITCOIN_INCLUDES=-I$(builddir) -I$(srcdir)/secp256k1-zkp/include $(BDB_CPPFLAGS) $(BOOST_CPPFLAGS) $(LEVELDB_CPPFLAGS) $(CRYPTO_CFLAGS)
 
+BITCOIN_INCLUDES += -I$(srcdir)/crypto
 BITCOIN_INCLUDES += -I$(srcdir)/libmw/include
 BITCOIN_INCLUDES += -I$(srcdir)/libmw/deps/caches/include
 BITCOIN_INCLUDES += -I$(srcdir)/libmw/deps/ghc/include
@@ -114,6 +115,7 @@ libmw_a_SOURCES = \
 	libmw/src/common/Logger.cpp \
 	libmw/src/crypto/Bulletproofs.cpp \
 	libmw/src/crypto/ConversionUtil.cpp \
+	libmw/src/crypto/Hasher.cpp \
 	libmw/src/crypto/MuSig.cpp \
 	libmw/src/crypto/Pedersen.cpp \
 	libmw/src/crypto/PublicKeys.cpp \
@@ -476,6 +478,7 @@ crypto_libbitcoin_crypto_base_a_SOURCES = \
   crypto/ripemd160.h \
   crypto/kheavyhash.cpp \
   crypto/kheavyhash.h \
+  crypto/xoshiro256pp.h \
   crypto/sha1.cpp \
   crypto/sha1.h \
   crypto/sha256.cpp \
@@ -486,7 +489,41 @@ crypto_libbitcoin_crypto_base_a_SOURCES = \
   crypto/sha512.h \
   crypto/siphash.cpp \
   crypto/siphash.h \
-  libmw/src/crypto/Hasher.cpp
+  crypto/blake3/blake3_impl.h \
+  crypto/blake3/blake3.h \
+  crypto/blake3/blake3_dispatch.c \
+  crypto/blake3/blake3_portable.c \
+  libmw/include/mw/crypto/Hasher.h \
+  libmw/include/mw/crypto/Bulletproofs.h \
+  libmw/include/mw/crypto/Schnorr.h \
+  libmw/include/mw/common/Logger.h \
+  libmw/include/mw/util/StringUtil.h \
+  libmw/include/mw/models/tx/Input.h \
+  libmw/include/mw/models/tx/Output.h \
+  libmw/include/mw/models/crypto/Hash.h \
+  libmw/include/mw/models/crypto/Commitment.h \
+  libmw/include/mw/models/crypto/BigInteger.h \
+  libmw/include/mw/models/crypto/SecretKey.h \
+  libmw/include/mw/models/crypto/PublicKey.h \
+  libmw/include/mw/models/crypto/SignedMessage.h \
+  libmw/include/mw/models/crypto/Signature.h \
+  libmw/include/mw/models/crypto/BlindingFactor.h \
+  libmw/include/mw/models/crypto/ProofData.h \
+  libmw/include/mw/models/crypto/RangeProof.h \
+  libmw/include/mw/models/crypto/ProofMessage.h \
+  libmw/include/mw/models/crypto/RewoundProof.h \
+  libmw/include/mw/models/block/Block.h \
+  libmw/include/mw/models/block/Header.h \
+  libmw/include/mw/models/tx/TxBody.h \
+  libmw/include/mw/models/tx/Kernel.h \
+  libmw/include/mw/models/tx/PegOutCoin.h \
+  libmw/include/mw/models/tx/PegInCoin.h \
+  libmw/include/mw/models/tx/Transaction.h \
+  libmw/include/mw/consensus/Weight.h \
+  libmw/include/mw/consensus/Params.h \
+  libmw/include/mw/common/Traits.h \
+  libmw/include/mw/common/Macros.h \
+  crypto/blake3/blake3.c
 
 if USE_ASM
 crypto_libbitcoin_crypto_base_a_SOURCES += crypto/sha256_sse4.cpp
@@ -743,7 +780,7 @@ if GLIBC_BACK_COMPAT
 endif
 
 libbitcoinconsensus_la_LDFLAGS = $(AM_LDFLAGS) -no-undefined $(RELDFLAGS)
-libbitcoinconsensus_la_LIBADD = $(LIBSECP256K1) $(CRYPTO_LIBS) $(MWEB_LIBS)
+libbitcoinconsensus_la_LIBADD = $(LIBSECP256K1) $(CRYPTO_LIBS) $(MWEB_LIBS) $(LIBMW)
 libbitcoinconsensus_la_CPPFLAGS = $(AM_CPPFLAGS) -I$(builddir)/obj -I$(srcdir)/secp256k1-zkp/include -DBUILD_BITCOIN_INTERNAL $(SSL_CFLAGS) $(LIBMW_CPPFLAGS)
 libbitcoinconsensus_la_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 

@@ -180,6 +180,7 @@ endif
 
 if ENABLE_MODULE_SCHNORRSIG
 include src/modules/schnorrsig/Makefile.am.include
+include src/modules/extrakeys/Makefile.am.include
 endif
 
 if ENABLE_MODULE_RECOVERY
@@ -187,7 +188,9 @@ include src/modules/recovery/Makefile.am.include
 endif
 
 if ENABLE_MODULE_EXTRAKEYS
+if !ENABLE_MODULE_SCHNORRSIG
 include src/modules/extrakeys/Makefile.am.include
+endif
 endif
 
 if ENABLE_MODULE_GENERATOR
