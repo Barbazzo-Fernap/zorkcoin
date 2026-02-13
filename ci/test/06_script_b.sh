@@ -44,10 +44,12 @@ fi
 
 if [ "$RUN_FUNCTIONAL_TESTS" = "true" ]; then
   BEGIN_FOLD functional-tests
-  DOCKER_EXEC apt install -y python3-pip 2>&1 || echo "Warning: pip install failed, continuing anyway"
-  DOCKER_EXEC pip3 install --upgrade pip setuptools wheel > /dev/null 2>&1 || echo "Warning: pip setup failed, continuing anyway"
+  set +e
+  DOCKER_EXEC apt install -y python3-pip
+  DOCKER_EXEC pip3 install --upgrade pip setuptools wheel > /dev/null 2>&1
   # blake3 Python module installation may fail on older Python versions - don't block on it
-  DOCKER_EXEC pip3 install blake3 > /dev/null 2>&1 || echo "Warning: blake3 install failed, continuing anyway"
+  DOCKER_EXEC pip3 install blake3 > /dev/null 2>&1
+  set -e
   DOCKER_EXEC LD_LIBRARY_PATH=$DEPENDS_DIR/$HOST/lib ${TEST_RUNNER_ENV} test/functional/test_runner.py --ci $MAKEJOBS --tmpdirprefix "${BASE_SCRATCH_DIR}/test_runner/" --ansi --combinedlogslen=4000 --timeout-factor=${TEST_RUNNER_TIMEOUT_FACTOR} ${TEST_RUNNER_EXTRA} --quiet --failfast
   END_FOLD
 fi
