@@ -5712,7 +5712,7 @@ libbitcoin_wallet_tool_a_SOURCES = \
 
 
 # crypto primitives library
-crypto_libbitcoin_crypto_base_a_CPPFLAGS = $(AM_CPPFLAGS) $(SSL_CFLAGS) $(BITCOIN_INCLUDES)
+crypto_libbitcoin_crypto_base_a_CPPFLAGS = $(AM_CPPFLAGS) $(SSL_CFLAGS) $(BITCOIN_INCLUDES) -DBLAKE3_NO_AVX512
 crypto_libbitcoin_crypto_base_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_base_a_SOURCES = crypto/aes.cpp crypto/aes.h \
 	crypto/chacha_poly_aead.h crypto/chacha_poly_aead.cpp \
@@ -5765,7 +5765,7 @@ crypto_libbitcoin_crypto_sse41_a_CXXFLAGS = $(AM_CXXFLAGS) \
 	$(PIE_FLAGS) $(SSE41_CXXFLAGS)
 crypto_libbitcoin_crypto_sse41_a_CPPFLAGS = $(AM_CPPFLAGS) \
 	-DENABLE_SSE41
-crypto_libbitcoin_crypto_sse41_a_CFLAGS = $(AM_CFLAGS) \
+crypto_libbitcoin_crypto_sse41_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS) \
 	$(SSE41_CXXFLAGS)
 crypto_libbitcoin_crypto_sse41_a_SOURCES = crypto/sha256_sse41.cpp \
 	crypto/blake3/blake3_sse41.c
@@ -5773,7 +5773,8 @@ crypto_libbitcoin_crypto_avx2_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS) \
 	$(AVX2_CXXFLAGS)
 crypto_libbitcoin_crypto_avx2_a_CPPFLAGS = $(AM_CPPFLAGS) \
 	-DENABLE_AVX2
-crypto_libbitcoin_crypto_avx2_a_CFLAGS = $(AM_CFLAGS) $(AVX2_CXXFLAGS)
+crypto_libbitcoin_crypto_avx2_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS) \
+	$(AVX2_CXXFLAGS)
 crypto_libbitcoin_crypto_avx2_a_SOURCES = crypto/sha256_avx2.cpp \
 	crypto/blake3/blake3_avx2.c
 crypto_libbitcoin_crypto_shani_a_CXXFLAGS = $(AM_CXXFLAGS) \
