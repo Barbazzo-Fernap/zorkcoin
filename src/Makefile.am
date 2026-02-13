@@ -548,7 +548,6 @@ crypto_libbitcoin_crypto_avx2_a_CFLAGS += $(AVX2_CXXFLAGS)
 crypto_libbitcoin_crypto_avx2_a_CPPFLAGS += -DENABLE_AVX2
 crypto_libbitcoin_crypto_avx2_a_SOURCES = crypto/sha256_avx2.cpp
 crypto_libbitcoin_crypto_avx2_a_SOURCES += crypto/blake3/blake3_avx2.c
-crypto_libbitcoin_crypto_avx2_a_SOURCES += crypto/blake3/blake3_avx512.c
 
 crypto_libbitcoin_crypto_shani_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_shani_a_CPPFLAGS = $(AM_CPPFLAGS)
