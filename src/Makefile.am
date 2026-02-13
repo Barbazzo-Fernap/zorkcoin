@@ -534,7 +534,7 @@ endif
 crypto_libbitcoin_crypto_sse41_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_sse41_a_CPPFLAGS = $(AM_CPPFLAGS)
 crypto_libbitcoin_crypto_sse41_a_CXXFLAGS += $(SSE41_CXXFLAGS)
-crypto_libbitcoin_crypto_sse41_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS)
+crypto_libbitcoin_crypto_sse41_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS) -fPIC
 crypto_libbitcoin_crypto_sse41_a_CFLAGS += $(SSE41_CXXFLAGS)
 crypto_libbitcoin_crypto_sse41_a_CPPFLAGS += -DENABLE_SSE41
 crypto_libbitcoin_crypto_sse41_a_SOURCES = crypto/sha256_sse41.cpp
@@ -543,7 +543,7 @@ crypto_libbitcoin_crypto_sse41_a_SOURCES += crypto/blake3/blake3_sse41.c
 crypto_libbitcoin_crypto_avx2_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_avx2_a_CPPFLAGS = $(AM_CPPFLAGS)
 crypto_libbitcoin_crypto_avx2_a_CXXFLAGS += $(AVX2_CXXFLAGS)
-crypto_libbitcoin_crypto_avx2_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS)
+crypto_libbitcoin_crypto_avx2_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS) -fPIC
 crypto_libbitcoin_crypto_avx2_a_CFLAGS += $(AVX2_CXXFLAGS)
 crypto_libbitcoin_crypto_avx2_a_CPPFLAGS += -DENABLE_AVX2
 crypto_libbitcoin_crypto_avx2_a_SOURCES = crypto/sha256_avx2.cpp
