@@ -816,6 +816,7 @@ CLEANFILES += zmq/*.gcda zmq/*.gcno
 CLEANFILES += obj/build.h
 
 EXTRA_DIST = $(CTAES_DIST) libmw wallet
+EXTRA_DIST += $(shell find $(srcdir) -maxdepth 1 -name "*.h" -o -name "*.hpp")
 
 
 config/bitcoin-config.h: config/stamp-h1
