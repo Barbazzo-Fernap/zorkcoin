@@ -5,9 +5,7 @@
 #define BLAKE3_NO_SSE41 1
 #define BLAKE3_NO_SSE2 1
 extern "C" {
-#include <crypto/blake3/blake3.c>
-#include <crypto/blake3/blake3_dispatch.c>
-#include <crypto/blake3/blake3_portable.c>
+#include <crypto/blake3/blake3.h>
 }
 
 mw::Hash Hashed(const std::vector<uint8_t>& serialized)

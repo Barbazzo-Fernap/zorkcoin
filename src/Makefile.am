@@ -22,6 +22,7 @@ endif
 
 BITCOIN_INCLUDES=-I$(builddir) -I$(srcdir)/secp256k1-zkp/include $(BDB_CPPFLAGS) $(BOOST_CPPFLAGS) $(LEVELDB_CPPFLAGS) $(CRYPTO_CFLAGS)
 
+BITCOIN_INCLUDES += -I$(srcdir)/crypto
 BITCOIN_INCLUDES += -I$(srcdir)/libmw/include
 BITCOIN_INCLUDES += -I$(srcdir)/libmw/deps/caches/include
 BITCOIN_INCLUDES += -I$(srcdir)/libmw/deps/ghc/include
@@ -109,11 +110,12 @@ endif
 
 LIBMW_CPPFLAGS = -I$(srcdir) -I$(srcdir)/libmw/include -I$(srcdir)/libmw/deps/crypto/include
 libmw_a_CPPFLAGS = $(AM_CPPFLAGS) $(BITCOIN_INCLUDES) $(LIBMW_CPPFLAGS)
-libmw_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
+libmw_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS) -fPIC
 libmw_a_SOURCES = \
 	libmw/src/common/Logger.cpp \
 	libmw/src/crypto/Bulletproofs.cpp \
 	libmw/src/crypto/ConversionUtil.cpp \
+	libmw/src/crypto/Hasher.cpp \
 	libmw/src/crypto/MuSig.cpp \
 	libmw/src/crypto/Pedersen.cpp \
 	libmw/src/crypto/PublicKeys.cpp \
@@ -454,7 +456,7 @@ libbitcoin_wallet_tool_a_SOURCES = \
   $(BITCOIN_CORE_H)
 
 # crypto primitives library
-crypto_libbitcoin_crypto_base_a_CPPFLAGS = $(AM_CPPFLAGS) $(SSL_CFLAGS) $(BITCOIN_INCLUDES)
+crypto_libbitcoin_crypto_base_a_CPPFLAGS = $(AM_CPPFLAGS) $(SSL_CFLAGS) $(BITCOIN_INCLUDES) -DBLAKE3_NO_AVX512
 crypto_libbitcoin_crypto_base_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_base_a_SOURCES = \
   crypto/aes.cpp \
@@ -476,6 +478,7 @@ crypto_libbitcoin_crypto_base_a_SOURCES = \
   crypto/ripemd160.h \
   crypto/kheavyhash.cpp \
   crypto/kheavyhash.h \
+  crypto/xoshiro256pp.h \
   crypto/sha1.cpp \
   crypto/sha1.h \
   crypto/sha256.cpp \
@@ -486,23 +489,65 @@ crypto_libbitcoin_crypto_base_a_SOURCES = \
   crypto/sha512.h \
   crypto/siphash.cpp \
   crypto/siphash.h \
-  libmw/src/crypto/Hasher.cpp
+  crypto/blake3/blake3_impl.h \
+  crypto/blake3/blake3.h \
+  crypto/blake3/blake3_dispatch.c \
+  crypto/blake3/blake3_portable.c \
+  libmw/include/mw/crypto/Hasher.h \
+  libmw/include/mw/crypto/Bulletproofs.h \
+  libmw/include/mw/crypto/Schnorr.h \
+  libmw/include/mw/common/Logger.h \
+  libmw/include/mw/util/StringUtil.h \
+  libmw/include/mw/models/tx/Input.h \
+  libmw/include/mw/models/tx/Output.h \
+  libmw/include/mw/models/crypto/Hash.h \
+  libmw/include/mw/models/crypto/Commitment.h \
+  libmw/include/mw/models/crypto/BigInteger.h \
+  libmw/include/mw/models/crypto/SecretKey.h \
+  libmw/include/mw/models/crypto/PublicKey.h \
+  libmw/include/mw/models/crypto/SignedMessage.h \
+  libmw/include/mw/models/crypto/Signature.h \
+  libmw/include/mw/models/crypto/BlindingFactor.h \
+  libmw/include/mw/models/crypto/ProofData.h \
+  libmw/include/mw/models/crypto/RangeProof.h \
+  libmw/include/mw/models/crypto/ProofMessage.h \
+  libmw/include/mw/models/crypto/RewoundProof.h \
+  libmw/include/mw/models/block/Block.h \
+  libmw/include/mw/models/block/Header.h \
+  libmw/include/mw/models/tx/TxBody.h \
+  libmw/include/mw/models/tx/Kernel.h \
+  libmw/include/mw/models/tx/PegOutCoin.h \
+  libmw/include/mw/models/tx/PegInCoin.h \
+  libmw/include/mw/models/tx/Transaction.h \
+  libmw/include/mw/consensus/Weight.h \
+  libmw/include/mw/consensus/Params.h \
+  libmw/include/mw/common/Traits.h \
+  libmw/include/mw/common/Macros.h \
+  crypto/blake3/blake3.c
 
 if USE_ASM
 crypto_libbitcoin_crypto_base_a_SOURCES += crypto/sha256_sse4.cpp
+crypto_libbitcoin_crypto_base_a_SOURCES += crypto/blake3/blake3_sse2.c
+crypto_libbitcoin_crypto_base_a_CFLAGS = $(AM_CFLAGS) -msse2
 endif
 
 crypto_libbitcoin_crypto_sse41_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_sse41_a_CPPFLAGS = $(AM_CPPFLAGS)
 crypto_libbitcoin_crypto_sse41_a_CXXFLAGS += $(SSE41_CXXFLAGS)
+crypto_libbitcoin_crypto_sse41_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS) -fPIC
+crypto_libbitcoin_crypto_sse41_a_CFLAGS += $(SSE41_CXXFLAGS)
 crypto_libbitcoin_crypto_sse41_a_CPPFLAGS += -DENABLE_SSE41
 crypto_libbitcoin_crypto_sse41_a_SOURCES = crypto/sha256_sse41.cpp
+crypto_libbitcoin_crypto_sse41_a_SOURCES += crypto/blake3/blake3_sse41.c
 
 crypto_libbitcoin_crypto_avx2_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_avx2_a_CPPFLAGS = $(AM_CPPFLAGS)
 crypto_libbitcoin_crypto_avx2_a_CXXFLAGS += $(AVX2_CXXFLAGS)
+crypto_libbitcoin_crypto_avx2_a_CFLAGS = $(AM_CFLAGS) $(PIE_FLAGS) -fPIC
+crypto_libbitcoin_crypto_avx2_a_CFLAGS += $(AVX2_CXXFLAGS)
 crypto_libbitcoin_crypto_avx2_a_CPPFLAGS += -DENABLE_AVX2
 crypto_libbitcoin_crypto_avx2_a_SOURCES = crypto/sha256_avx2.cpp
+crypto_libbitcoin_crypto_avx2_a_SOURCES += crypto/blake3/blake3_avx2.c
 
 crypto_libbitcoin_crypto_shani_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 crypto_libbitcoin_crypto_shani_a_CPPFLAGS = $(AM_CPPFLAGS)
@@ -743,7 +788,7 @@ if GLIBC_BACK_COMPAT
 endif
 
 libbitcoinconsensus_la_LDFLAGS = $(AM_LDFLAGS) -no-undefined $(RELDFLAGS)
-libbitcoinconsensus_la_LIBADD = $(LIBSECP256K1) $(CRYPTO_LIBS) $(MWEB_LIBS)
+libbitcoinconsensus_la_LIBADD = $(LIBSECP256K1) $(CRYPTO_LIBS) $(MWEB_LIBS) $(LIBMW) $(LIBBITCOIN_CRYPTO_SSE41) $(LIBBITCOIN_CRYPTO_AVX2) $(LIBBITCOIN_CRYPTO_SHANI)
 libbitcoinconsensus_la_CPPFLAGS = $(AM_CPPFLAGS) -I$(builddir)/obj -I$(srcdir)/secp256k1-zkp/include -DBUILD_BITCOIN_INTERNAL $(SSL_CFLAGS) $(LIBMW_CPPFLAGS)
 libbitcoinconsensus_la_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
 
@@ -778,7 +823,8 @@ CLEANFILES += wallet/test/*.gcda wallet/test/*.gcno
 CLEANFILES += zmq/*.gcda zmq/*.gcno
 CLEANFILES += obj/build.h
 
-EXTRA_DIST = $(CTAES_DIST)
+EXTRA_DIST = $(CTAES_DIST) libmw wallet
+EXTRA_DIST += $(shell find $(srcdir) -maxdepth 1 -name "*.h" -o -name "*.hpp")
 
 
 config/bitcoin-config.h: config/stamp-h1

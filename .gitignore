@@ -64,6 +64,7 @@ depends
 .libs
 .vscode
 .cursor/
+.ccache
 .*.swp
 *.*~*
 *.bak

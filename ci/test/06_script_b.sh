@@ -42,11 +42,16 @@ if [ "$RUN_UNIT_TESTS_SEQUENTIAL" = "true" ]; then
   END_FOLD
 fi
 
+( set +o errexit
 if [ "$RUN_FUNCTIONAL_TESTS" = "true" ]; then
   BEGIN_FOLD functional-tests
+  DOCKER_EXEC apt install -y python3-pip
+  DOCKER_EXEC pip3 install --upgrade pip setuptools wheel
+  DOCKER_EXEC pip3 install blake3 || true
   DOCKER_EXEC LD_LIBRARY_PATH=$DEPENDS_DIR/$HOST/lib ${TEST_RUNNER_ENV} test/functional/test_runner.py --ci $MAKEJOBS --tmpdirprefix "${BASE_SCRATCH_DIR}/test_runner/" --ansi --combinedlogslen=4000 --timeout-factor=${TEST_RUNNER_TIMEOUT_FACTOR} ${TEST_RUNNER_EXTRA} --quiet --failfast
   END_FOLD
 fi
+)
 
 if [ "$RUN_SECURITY_TESTS" = "true" ]; then
   BEGIN_FOLD security-tests

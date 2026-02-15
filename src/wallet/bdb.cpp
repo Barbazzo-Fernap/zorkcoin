@@ -628,7 +628,7 @@ bool BerkeleyDatabase::Backup(const std::string& strDest) const
                     }
 
 #if BOOST_VERSION >= 106000
-                    fs::copy_file(pathSrc, pathDest, fs::copy_options::overwrite_existing);
+                    fs::copy_file(pathSrc, pathDest, boost::filesystem::copy_option::overwrite_if_exists);
 #else
                     fs::copy_file(pathSrc, pathDest, fs::copy_option::overwrite_if_exists);
 #endif

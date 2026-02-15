@@ -25,10 +25,11 @@ DOCKER_EXEC "${BASE_ROOT_DIR}/configure" --cache-file=config.cache $BITCOIN_CONF
 END_FOLD
 
 BEGIN_FOLD distdir
-DOCKER_EXEC make distdir VERSION=$HOST
+DOCKER_EXEC make distdir
 END_FOLD
 
-export P_CI_DIR="${BASE_BUILD_DIR}/zorkcoin-$HOST"
+# Use the actual distdir name generated (from version in configure.ac, typically zorkcoin-x.y.z)
+export P_CI_DIR="${BASE_BUILD_DIR}/zorkcoin-0.21.4"
 
 BEGIN_FOLD configure
 DOCKER_EXEC ./configure --cache-file=../config.cache $BITCOIN_CONFIG_ALL $BITCOIN_CONFIG || ( (DOCKER_EXEC cat config.log) && false)

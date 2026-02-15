@@ -29,7 +29,7 @@ import socket
 import struct
 import time
 
-from kheavyhash import kheavyhash
+from .kheavyhash import kheavyhash
 from test_framework.siphash import siphash256
 from test_framework.util import hex_str_to_bytes, assert_equal
 

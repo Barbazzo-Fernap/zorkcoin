@@ -311,6 +311,7 @@ NON_SCRIPTS = [
     "create_cache.py",
     "run_each_and_record.py",
     "test_runner.py",
+    "generate_blockheader_testnet_data.py",
 ]
 
 def main():

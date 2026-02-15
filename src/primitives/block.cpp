@@ -11,7 +11,7 @@
 #include <crypto/common.h>
 #include <crypto/kheavyhash.h>
 
-#include <span>
+#include <span.h>
 
 uint256 CBlockHeader::GetHash() const
 {
