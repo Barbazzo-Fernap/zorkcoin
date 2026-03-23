@@ -103,18 +103,6 @@ unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader *pbl
         bnNext = arith_uint256(1);
     }
 
-    // Extra shift when mantissa would have bit 23 (0x00800000) set - matches GetCompact's
-    // renormalization threshold; ensures target encodes correctly (theory under test)
-    int nSize = (bnNext.bits() + 7) / 8;
-    if (nSize > 3) {
-        arith_uint256 bnMantissa = bnNext >> (8 * (nSize - 3));
-        uint32_t nRawMantissa = static_cast<uint32_t>(bnMantissa.GetLow64());
-        if ((nRawMantissa & 0x00800000) != 0 && bnNext > arith_uint256(1)) {
-            bnNext >>= 1;
-            if (bnNext < arith_uint256(1)) bnNext = arith_uint256(1);
-        }
-    }
-
     unsigned int nResult = bnNext.GetCompact();
     return nResult;
 }

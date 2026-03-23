@@ -54,6 +54,7 @@
 #include <warnings.h>
 
 #include <string>
+#include <fstream>
 
 #include <boost/algorithm/string/replace.hpp>
 
@@ -3635,8 +3636,12 @@ static bool ContextualCheckBlockHeader(const CBlockHeader& block, BlockValidatio
 
     // Check proof of work
     const Consensus::Params& consensusParams = params.GetConsensus();
-    if (block.nBits != GetNextWorkRequired(pindexPrev, &block, consensusParams))
+    unsigned int nExpectedBits = GetNextWorkRequired(pindexPrev, &block, consensusParams);
+    if (block.nBits != nExpectedBits) {
+        LogPrintf("ERROR: ContextualCheckBlockHeader: bad-diffbits, incorrect proof of work - submitted nBits=0x%08x, expected nBits=0x%08x\n",
+            block.nBits, nExpectedBits);
         return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, "bad-diffbits", "incorrect proof of work");
+    }
 
     // Check against checkpoints
     if (fCheckpointsEnabled) {

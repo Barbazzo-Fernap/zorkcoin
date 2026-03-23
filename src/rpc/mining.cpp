@@ -761,8 +761,10 @@ static RPCHelpMan getblocktemplate()
     CBlock* pblock = &pblocktemplate->block; // pointer for convenience
     const Consensus::Params& consensusParams = Params().GetConsensus();
 
-    // Update nTime
     UpdateTime(pblock, consensusParams, pindexPrev);
+    // ASERT (and any time-dependent difficulty) requires nBits to match block's nTime.
+    // UpdateTime can advance nTime; we must recompute nBits so curtime and bits stay consistent.
+    pblock->nBits = GetNextWorkRequired(pindexPrev, pblock, consensusParams);
     pblock->nNonce = 0;
 
     // NOTE: If at some point we support pre-segwit miners post-segwit-activation, this needs to take segwit support into consideration
