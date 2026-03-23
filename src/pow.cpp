@@ -35,13 +35,14 @@ unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader *pbl
     }
 
     // Calculate time and height differences
-    // Per ASERT spec: time_delta and height_delta use the CURRENT block (the one we're adding),
-    // not the previous block. next_target is computed for the block after pindexLast.
+    // Per BCH ASERT spec: time_delta uses the timestamp of the last block in the chain
+    // (pindexLast), NOT the block being added (pblock). This makes difficulty independent
+    // of the new block's timestamp and matches the reference implementation.
     // Zorkcoin uses millisecond timestamps throughout.
     int64_t nTimeRef = pindexAnchor->pprev
         ? pindexAnchor->pprev->GetBlockTime()
         : pindexAnchor->GetBlockTime();
-    int64_t nTimeCurr = pblock->GetBlockTime();
+    int64_t nTimeCurr = pindexLast->GetBlockTime();   // pblock->GetBlockTime();
     int64_t nTimeDiff = nTimeCurr - nTimeRef;
     int64_t nHeightDiff = (pindexLast->nHeight + 1) - pindexAnchor->nHeight;
 

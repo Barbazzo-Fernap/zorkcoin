@@ -762,8 +762,7 @@ static RPCHelpMan getblocktemplate()
     const Consensus::Params& consensusParams = Params().GetConsensus();
 
     UpdateTime(pblock, consensusParams, pindexPrev);
-    // ASERT (and any time-dependent difficulty) requires nBits to match block's nTime.
-    // UpdateTime can advance nTime; we must recompute nBits so curtime and bits stay consistent.
+    // ASERT uses pindexPrev's timestamp (per BCH spec), so nBits is independent of pblock->nTime.
     pblock->nBits = GetNextWorkRequired(pindexPrev, pblock, consensusParams);
     pblock->nNonce = 0;
 
