@@ -2,6 +2,8 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <config/bitcoin-config.h>
+
 #include <arith_uint256.h>
 #include <chain.h>
 #include <chainparams.h>
@@ -540,7 +542,9 @@ BOOST_AUTO_TEST_CASE(getcompact_roundtrip_renormalize_range)
 }
 
 /* ASERT regtest scenario: 10 blocks at ideal spacing, then 5 at 75s (2x fast).
- * Mirrors feature_asert_regtest.py. Fast mining should increase difficulty. */
+ * Mirrors feature_asert_regtest.py. Fast mining should increase difficulty.
+ * Requires regtest with ASERT (configure --enable-asert-regtest). */
+#if defined(ENABLE_ASERT_REGTEST) && ENABLE_ASERT_REGTEST
 BOOST_AUTO_TEST_CASE(asert_regtest_fast_mining_increases_difficulty)
 {
     const auto chainParams = CreateChainParams(*m_node.args, CBaseChainParams::REGTEST);
@@ -590,5 +594,6 @@ BOOST_AUTO_TEST_CASE(asert_regtest_fast_mining_increases_difficulty)
     BOOST_CHECK_MESSAGE(target16 < target10,
         "ASERT: 5 blocks at 2x fast (75s) should increase difficulty (smaller target)");
 }
+#endif
 
 BOOST_AUTO_TEST_SUITE_END()

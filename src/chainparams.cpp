@@ -16,6 +16,10 @@
 #include <versionbitsinfo.h>
 
 #include <assert.h>
+#include <cstring>
+
+#include <primitives/transaction.h>
+#include <script/script.h>
 
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/split.hpp>
@@ -57,6 +61,51 @@ static CBlock CreateGenesisBlock(uint64_t nTime, uint32_t nNonce, uint32_t nBits
     const char* pszTimestamp = "LTC BLK: a403d2d80e3297a8b496bff77882147af1ce2caa0bdd4ce13216930b569dfa00";
     const CScript genesisOutputScript = CScript() << ParseHex("040241e2ab92d48de2889fe28891ceb7cf84e28487d18f70c2aed19753e284ae24588d0429a6a46d555360b9f3b83a60a6c49895a62abad18fd8182c0009492308") << OP_CHECKSIG;
     return CreateGenesisBlock(pszTimestamp, genesisOutputScript, nTime, nNonce, nBits, nVersion, genesisReward);
+}
+
+// Testnet genesis coinbase and block construction. The same construction is duplicated in
+// contrib/genesis/genesis_mineinfo.cpp for the optional mining helper — keep both in sync.
+static CScript BuildTestnetGenesisCoinbaseScript()
+{
+    static const char* const body =
+        "LTC 3083009#41eaf2ed1265ac3e0b09e91c68e1d67d43db1b57092823bb54221f70cecc9d73";
+    assert(strlen(body) == 76);
+
+    CScript script;
+    script << static_cast<int64_t>(0);
+    script << std::vector<unsigned char>{0x6c, 0xa0, 0x59, 0x43};
+    script << OP_FALSE << OP_IF;
+    script << std::vector<unsigned char>{'o', 'r', 'd'};
+    script << static_cast<int64_t>(0);
+    script << std::vector<unsigned char>((const unsigned char*)body, (const unsigned char*)body + strlen(body));
+    script << OP_ENDIF;
+
+    assert(script.size() <= 100);
+    assert(script.size() >= 2);
+    return script;
+}
+
+static CBlock CreateTestnetGenesisBlock(uint64_t nTime, uint64_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
+{
+    const CScript genesisOutputScript = CScript() << ParseHex("040241e2ab92d48de2889fe28891ceb7cf84e28487d18f70c2aed19753e284ae24588d0429a6a46d555360b9f3b83a60a6c49895a62abad18fd8182c0009492308") << OP_CHECKSIG;
+
+    CMutableTransaction txNew;
+    txNew.nVersion = 1;
+    txNew.vin.resize(1);
+    txNew.vout.resize(1);
+    txNew.vin[0].scriptSig = BuildTestnetGenesisCoinbaseScript();
+    txNew.vout[0].nValue = genesisReward;
+    txNew.vout[0].scriptPubKey = genesisOutputScript;
+
+    CBlock genesis;
+    genesis.nTime = nTime;
+    genesis.nBits = nBits;
+    genesis.nNonce = nNonce;
+    genesis.nVersion = nVersion;
+    genesis.vtx.push_back(MakeTransactionRef(std::move(txNew)));
+    genesis.hashPrevBlock.SetNull();
+    genesis.hashMerkleRoot = BlockMerkleRoot(genesis);
+    return genesis;
 }
 
 /**
@@ -173,7 +222,7 @@ public:
         consensus.nSubsidyHalvingInterval = 840000;
         consensus.BIP16Height = 0; // always enforce P2SH BIP16 on testnet
         consensus.BIP34Height = 0; // blocks always have block height
-        consensus.BIP34Hash = uint256S("0x07b8d2ce2a913d73072e83c556bc66b035207f17022be85ea65098620287534b");
+        consensus.BIP34Hash = uint256S("0xdd01b2e9a655e11f0ddc92407b67789e7ba1f14d42cfca2077a656c1deda8d8b");
         consensus.BIP65Height = 0; // CHECKLOCKTIMEVERIFY always available
         consensus.BIP66Height = 0; // DERSIG always required
         consensus.CSVHeight = 0; // always enabled
@@ -202,7 +251,7 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nTimeoutHeight = 209665; // 364 days later
 
         consensus.nMinimumChainWork = uint256S("0x0000000000000000000000000000000000000000000000000000000000000000");
-        consensus.defaultAssumeValid = uint256S("0x4a280c0e150e3b74ebe19618e6394548c8a39d5549fd9941b9c431c73822fbd5"); // 1737876
+        consensus.defaultAssumeValid = uint256{}; // reset testnet chain
 
         pchMessageStart[0] = 0xf7;
         pchMessageStart[1] = 0x2d;
@@ -213,10 +262,12 @@ public:
         m_assumed_blockchain_size = 4;
         m_assumed_chain_state_size = 1;
 
-        genesis = CreateGenesisBlock(1770399539383, 18797917, 0x1f0007f8, 0x20000000UL, 50 * COIN);
+        // Testnet genesis: LTC block 3083009 in Ord inscription body. nTime_ms = wall clock at reset.
+        // nBits 0x1f000010: target ~2^228 (≈2^28 expected hashes; CPU-mined in ~minutes on typical hardware).
+        genesis = CreateTestnetGenesisBlock(1775143381602ULL, 82631700, 0x1f000010, 0x20000000UL, 50 * COIN);
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256S("0x07b8d2ce2a913d73072e83c556bc66b035207f17022be85ea65098620287534b"));
-        assert(genesis.hashMerkleRoot == uint256S("0x521ad721f223f09b9235f2e5cc4819580adffd78755447c9639375c79d278daa"));
+        assert(consensus.hashGenesisBlock == uint256S("0xdd01b2e9a655e11f0ddc92407b67789e7ba1f14d42cfca2077a656c1deda8d8b"));
+        assert(genesis.hashMerkleRoot == uint256S("0xac39e00a495d2d14ccf25e65f2d6a506cbbc7720c4d37b314e6f22f3f321e764"));
 
         vFixedSeeds.clear();
         vSeeds.clear();
@@ -242,15 +293,14 @@ public:
 
         checkpointData = {
             {
-                {      0, uint256S("0x07b8d2ce2a913d73072e83c556bc66b035207f17022be85ea65098620287534b")},
+                {      0, uint256S("0xdd01b2e9a655e11f0ddc92407b67789e7ba1f14d42cfca2077a656c1deda8d8b")},
             }
         };
 
         chainTxData = ChainTxData{
-            // Data from RPC: getchaintxstats 4096 36d8ad003bac090cf7bf4e24fbe1d319554c8933b9314188d6096ac12648764d
-            /* nTime    */ 1763418790000,
+            /* nTime    */ 1775143381602,
             /* nTxCount */ 1,
-            /* dTxRate  */ 0.009810333551340745,
+            /* dTxRate  */ 0.0,
         };
     }
 };

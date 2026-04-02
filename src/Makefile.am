@@ -83,7 +83,7 @@ EXTRA_LIBRARIES += \
 lib_LTLIBRARIES = $(LIBBITCOINCONSENSUS)
 
 bin_PROGRAMS =
-noinst_PROGRAMS =
+noinst_PROGRAMS = genesis_mineinfo
 TESTS =
 BENCHMARKS =
 
@@ -676,6 +676,11 @@ zorkcoind_CPPFLAGS = $(zorkcoin_bin_cppflags)
 zorkcoind_CXXFLAGS = $(zorkcoin_bin_cxxflags)
 zorkcoind_LDFLAGS = $(zorkcoin_bin_ldflags)
 zorkcoind_LDADD = $(LIBBITCOIN_SERVER) $(zorkcoin_bin_ldadd)
+
+genesis_mineinfo_SOURCES = $(top_srcdir)/contrib/genesis/genesis_mineinfo.cpp
+genesis_mineinfo_CPPFLAGS = $(AM_CPPFLAGS) $(BITCOIN_INCLUDES)
+genesis_mineinfo_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
+genesis_mineinfo_LDADD = $(LIBBITCOIN_COMMON) $(LIBBITCOIN_UTIL) $(LIBUNIVALUE) $(LIBBITCOIN_CONSENSUS) $(LIBBITCOIN_CRYPTO) $(LIBLEVELDB) $(LIBLEVELDB_SSE42) $(LIBMEMENV) $(LIBSECP256K1) $(LIBMW) $(BOOST_LIBS) $(CRYPTO_LIBS) $(SQLITE_LIBS) $(MWEB_LIBS)
 
 zorkcoin_node_SOURCES = $(zorkcoin_daemon_sources)
 zorkcoin_node_CPPFLAGS = $(zorkcoin_bin_cppflags)

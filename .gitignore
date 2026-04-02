@@ -138,6 +138,7 @@ test/cache/*
 test/.mypy_cache/
 
 !src/leveldb*/Makefile
+!contrib/genesis/Makefile
 
 /doc/doxygen/
 
