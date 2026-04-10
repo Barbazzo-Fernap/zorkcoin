@@ -198,8 +198,12 @@ void TxToUniv(const CTransaction& tx, const uint256& hashBlock, UniValue& entry,
             in.pushKV("output_id", input.ToMWEB().ToHex());
         } else {
             const CTxIn& txin = input.GetTxIn();
-            if (tx.IsCoinBase())
+            if (tx.IsCoinBase()) {
                 in.pushKV("coinbase", HexStr(txin.scriptSig));
+                UniValue o(UniValue::VOBJ);  // @todo experiment with using ScriptToAsmStr here. LEMLEM
+                o.pushKV("asm", ScriptToAsmStr(txin.scriptSig, true));
+                in.pushKV("scriptSig", o);
+            }
             else {
                 in.pushKV("txid", txin.prevout.hash.GetHex());
                 in.pushKV("vout", (int64_t)txin.prevout.n);
