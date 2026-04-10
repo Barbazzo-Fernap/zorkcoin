@@ -8,6 +8,7 @@
 #include <consensus/merkle.h>
 #include <consensus/tx_verify.h>
 #include <miner.h>
+#include <pow.h>
 #include <policy/policy.h>
 #include <script/standard.h>
 #include <txmempool.h>
@@ -47,38 +48,13 @@ BlockAssembler MinerTestingSetup::AssemblerForTest(const CChainParams& params)
     return BlockAssembler(*m_node.mempool, params, options);
 }
 
-constexpr static struct {
-    unsigned char extranonce;
-    unsigned int nonce;
-} blockinfo[] = {
-    {4, 0xa539905c}, {2, 0x1620d4a8}, {1, 0x03e5eeff}, {1, 0x70b6be69},
-    {2, 0xcf217504}, {2, 0x5323fe32}, {1, 0x78377d1d}, {2, 0xbbe0a6d4},
-    {2, 0x8450a9ce}, {1, 0x492918c3}, {1, 0xf01a4c23}, {2, 0x68991dba},
-    {2, 0x092a9403}, {1, 0x08d093ba}, {2, 0x217e8190}, {2, 0xe057a0d2},
-    {1, 0xef19bcd6}, {2, 0xbac097be}, {1, 0xa77bc7db}, {1, 0x34ed17a8},
-    {3, 0xd6fa9c9a}, {2, 0xed05ad77}, {2, 0xcac8966a}, {1, 0x6c3b21cb},
-    {2, 0x01e298fb}, {1, 0x6e75dc19}, {2, 0x449c19a6}, {2, 0x27f375cf},
-    {2, 0xb607e3a6}, {2, 0xb3ce5af0}, {2, 0xd23cfc6b}, {2, 0x6c3f7e33},
-    {1, 0x638c3a20}, {2, 0x9ab3e4a7}, {2, 0x5599b83d}, {1, 0xd6ad93b8},
-    {2, 0xa1aaa77c}, {1, 0x76243939}, {2, 0xfc35dd32}, {1, 0xe900aae6},
-    {1, 0xe3a13d6b}, {3, 0x6613b2e1}, {2, 0xbae4a656}, {5, 0x02854e4b},
-    {1, 0xaa40ea4c}, {5, 0xd0ca4ee8}, {1, 0x37984082}, {1, 0x83a64ee3},
-    {1, 0xc7536063}, {2, 0x8288b1e0}, {1, 0x9a4b2d2b}, {1, 0x75dc10f3},
-    {1, 0xab329d5f}, {1, 0xd6d0fdc3}, {5, 0x7b76383e}, {5, 0x9dfd71ec},
-    {1, 0x4daf957d}, {1, 0xac5ec913}, {6, 0x4ae123bd}, {2, 0xf28fab6e},
-    {2, 0x1c235ad9}, {1, 0xadbaf917}, {1, 0x9fd2fcf3}, {1, 0x16960fba},
-    {2, 0xd22092ca}, {2, 0xf9025efc}, {1, 0x10406826}, {1, 0xe114c5f4},
-    {1, 0x794bf36f}, {5, 0x3e8b935f}, {5, 0x73e60d4a}, {1, 0x63da0d31},
-    {1, 0x6dedb7df}, {2, 0x88e7b5bc}, {2, 0xe9c598ce}, {1, 0xb841fc8e},
-    {2, 0x19fc483f}, {1, 0x5b2b8b9c}, {2, 0x5c97f145}, {2, 0x95a78342},
-    {1, 0xaa396de2}, {1, 0x3af1f857}, {1, 0x57991e9e}, {5, 0x85fb0af9},
-    {1, 0xfdfce177}, {1, 0x2c144214}, {1, 0xbb12be1b}, {1, 0x7224681e},
-    {1, 0x71a354d9}, {1, 0x753efebd}, {1, 0x4a63f5e6}, {2, 0x69689e30},
-    {0, 0x64f033ca}, {1, 0x550914e8}, {2, 0x98994fb8}, {2, 0x556ac073},
-    {2, 0x04992484}, {1, 0x99452a4e}, {1, 0xc1165c7b}, {1, 0xe022add4},
-    {1, 0x31df7bfe}, {1, 0xb41dc27c}, {1, 0x73e53958}, {5, 0x62c58be4},
-    {2, 0xd401baa5}, {1, 0xf4ecd473}, {1, 0x5ba34c61}, {1, 0xa1edebb4},
-    {2, 0xbc35dba6}, {2, 0xfea73b91}
+// Distinct coinbase extranonces for each fake block. Nonces are found at runtime: ASERT changes
+// nBits every block on mainnet, so pre-mined nonces from a fixed-difficulty era are invalid.
+constexpr static unsigned char block_extranonce[] = {
+    4, 2, 1, 1, 2, 2, 1, 2, 2, 1, 1, 2, 2, 1, 2, 2, 1, 2, 1, 1, 3, 2, 2, 1, 2, 1, 2, 2, 2, 2, 2, 2,
+    1, 2, 2, 1, 2, 1, 2, 1, 1, 3, 2, 5, 1, 5, 1, 1, 1, 2, 1, 1, 1, 1, 5, 5, 1, 1, 6, 2, 2, 1, 1, 1,
+    2, 2, 1, 1, 1, 5, 5, 1, 1, 2, 2, 1, 2, 1, 2, 2, 1, 1, 1, 5, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 2, 2,
+    2, 1, 1, 1, 1, 1, 1, 5, 2, 1, 1, 1, 2, 2,
 };
 
 static CBlockIndex CreateBlockIndex(int nHeight) EXCLUSIVE_LOCKS_REQUIRED(cs_main)
@@ -216,10 +192,10 @@ BOOST_AUTO_TEST_CASE(CreateNewBlock_validity)
 
     // We can't make transactions until we have inputs
     // Therefore, load 110 blocks :)
-    static_assert(sizeof(blockinfo) / sizeof(*blockinfo) == 110, "Should have 110 blocks to import");
+    static_assert(sizeof(block_extranonce) / sizeof(*block_extranonce) == 110, "Should have 110 blocks to import");
     int baseheight = 0;
     std::vector<CTransactionRef> txFirst;
-    for (unsigned int i = 0; i < sizeof(blockinfo)/sizeof(*blockinfo); ++i)
+    for (unsigned int i = 0; i < sizeof(block_extranonce)/sizeof(*block_extranonce); ++i)
     {
         CBlock *pblock = &pblocktemplate->block; // pointer for convenience
         {
@@ -228,7 +204,7 @@ BOOST_AUTO_TEST_CASE(CreateNewBlock_validity)
             pblock->nTime = ::ChainActive().Tip()->GetMedianTimePast()+1*1000; // MILLISECOND_TIMESTAMP:
             CMutableTransaction txCoinbase(*pblock->vtx[0]);
             txCoinbase.nVersion = 1;
-            txCoinbase.vin[0].scriptSig = CScript() << (::ChainActive().Height() + 1) << OP_0 << blockinfo[i].extranonce;
+            txCoinbase.vin[0].scriptSig = CScript() << (::ChainActive().Height() + 1) << OP_0 << block_extranonce[i];
             txCoinbase.vin[0].scriptWitness.stack.resize(0);
             txCoinbase.vout.resize(1); // Ignore the (optional) segwit commitment added by CreateNewBlock (as the hardcoded nonces don't account for this)
             txCoinbase.vout[0].scriptPubKey = CScript();
@@ -238,7 +214,10 @@ BOOST_AUTO_TEST_CASE(CreateNewBlock_validity)
             if (txFirst.size() < 4)
                 txFirst.push_back(pblock->vtx[0]);
             pblock->hashMerkleRoot = BlockMerkleRoot(*pblock);
-            pblock->nNonce = blockinfo[i].nonce;
+            pblock->nNonce = 0;
+            while (!CheckProofOfWork(pblock->GetPoWHash(), pblock->nBits, chainparams.GetConsensus())) {
+                ++pblock->nNonce;
+            }
         }
         std::shared_ptr<const CBlock> shared_pblock = std::make_shared<const CBlock>(*pblock);
         BOOST_CHECK(Assert(m_node.chainman)->ProcessNewBlock(chainparams, shared_pblock, true, nullptr));
