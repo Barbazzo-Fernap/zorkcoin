@@ -117,7 +117,7 @@ public:
         strNetworkID = CBaseChainParams::MAIN;
         consensus.signet_blocks = false;
         consensus.signet_challenge.clear();
-        consensus.nSubsidyHalvingInterval = 840000;
+        consensus.nSubsidyHalvingInterval = 1<<20;
         consensus.BIP16Height = 0; // always enforce P2SH
         consensus.BIP34Height = 0; // blocks always have block height
         consensus.BIP34Hash = uint256S("0x982982bd117211d385933b0467b140d59247651bd4f74048ccbb8ab395053526");
@@ -128,8 +128,8 @@ public:
         consensus.MinBIP9WarningHeight = 0; // BIP9 enabled from the start
         consensus.powLimit = uint256S("00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         consensus.nPowTargetTimespan = 3.5 * 24 * 60 * 60 * 1000; // 3.5 days (in milliseconds)
-        consensus.nPowTargetSpacing = 2.5 * 60 * 1000; // 2.5 minutes (in milliseconds)
-        consensus.nASERTHalfLife = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
+        consensus.nPowTargetSpacing = 1<<17 // 131072 mS = ~2.18 minutes (in milliseconds)
+        consensus.nASERTHalfLife = 1<<25 // ~9.32 hours in milliseconds
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.fPowNoRetargeting = false;
         consensus.nRuleChangeActivationThreshold = 6048; // 75% of 8064
@@ -165,7 +165,7 @@ public:
         m_assumed_blockchain_size = 40;
         m_assumed_chain_state_size = 2;
 
-        genesis = CreateGenesisBlock(1770399953638, 3249457866, 0x1e0ffff0, 0x20000000UL, 50 * COIN);
+        genesis = CreateGenesisBlock(1786706395136ULL, 3249457866, 0x1e0ffff0, 0x20000000UL, 1<<32 /*COIN*/);
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256S("0x982982bd117211d385933b0467b140d59247651bd4f74048ccbb8ab395053526"));
         assert(genesis.hashMerkleRoot == uint256S("0x521ad721f223f09b9235f2e5cc4819580adffd78755447c9639375c79d278daa"));
@@ -219,7 +219,7 @@ public:
         strNetworkID = CBaseChainParams::TESTNET;
         consensus.signet_blocks = false;
         consensus.signet_challenge.clear();
-        consensus.nSubsidyHalvingInterval = 840000;
+        consensus.nSubsidyHalvingInterval = 1<<20;
         consensus.BIP16Height = 0; // always enforce P2SH BIP16 on testnet
         consensus.BIP34Height = 0; // blocks always have block height
         consensus.BIP34Hash = uint256S("0xdd01b2e9a655e11f0ddc92407b67789e7ba1f14d42cfca2077a656c1deda8d8b");
@@ -230,8 +230,8 @@ public:
         consensus.MinBIP9WarningHeight = 0; // BIP9 enabled from the start
         consensus.powLimit = uint256S("00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         consensus.nPowTargetTimespan = 3.5 * 24 * 60 * 60 * 1000; // 3.5 days
-        consensus.nPowTargetSpacing = 2.5 * 60 * 1000;
-        consensus.nASERTHalfLife = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
+        consensus.nPowTargetSpacing = 1<<17
+        consensus.nASERTHalfLife = 1<<25 // ~9.32 hours in milliseconds
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.fPowNoRetargeting = false;
         consensus.nRuleChangeActivationThreshold = 1512; // 75% for testchains
@@ -264,7 +264,7 @@ public:
 
         // Testnet genesis: LTC block 3083009 in Ord inscription body. nTime_ms = wall clock at reset.
         // nBits 0x1f000010: target ~2^228 (≈2^28 expected hashes; CPU-mined in ~minutes on typical hardware).
-        genesis = CreateTestnetGenesisBlock(1775143381602ULL, 82631700, 0x1f000010, 0x20000000UL, 50 * COIN);
+        genesis = CreateTestnetGenesisBlock(1776668834353ULL, 82631700, 0x1f000010, 0x20000000UL, 1<<32 /*COIN*/);
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256S("0xdd01b2e9a655e11f0ddc92407b67789e7ba1f14d42cfca2077a656c1deda8d8b"));
         assert(genesis.hashMerkleRoot == uint256S("0xac39e00a495d2d14ccf25e65f2d6a506cbbc7720c4d37b314e6f22f3f321e764"));
@@ -358,8 +358,8 @@ public:
         consensus.MinBIP9WarningHeight = 0;
         consensus.powLimit = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         consensus.nPowTargetTimespan = 3.5 * 24 * 60 * 60 * 1000; // 3.5 days
-        consensus.nPowTargetSpacing = 2.5 * 60 * 1000;
-        consensus.nASERTHalfLife = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
+        consensus.nPowTargetSpacing = 1<<17
+        consensus.nASERTHalfLife = 1<<25 // ~9.32 hours in milliseconds
         consensus.fPowAllowMinDifficultyBlocks = true;
 #if defined(ENABLE_ASERT_REGTEST) && ENABLE_ASERT_REGTEST
         consensus.fPowNoRetargeting = false; // Enable ASERT retargeting for extended tests
@@ -410,7 +410,7 @@ public:
 
         UpdateVersionBitsParametersFromArgs(args);
 
-        genesis = CreateGenesisBlock(1765210800000, 0xC0FFEE08, 0x207fffff, 0x20000000UL, 50 * COIN);
+        genesis = CreateGenesisBlock(1765210800000, 0xC0FFEE08, 0x207fffff, 0x20000000UL, 1<<32 /*COIN*/);
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256S("0x3667e6d73c22bbc85d5c67fa26e3ff8b7ed90786744291cc060a13a42a4646e6"));
         assert(genesis.hashMerkleRoot == uint256S("0x521ad721f223f09b9235f2e5cc4819580adffd78755447c9639375c79d278daa"));

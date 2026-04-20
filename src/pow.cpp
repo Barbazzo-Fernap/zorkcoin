@@ -11,27 +11,26 @@
 #include <primitives/block.h>
 #include <uint256.h>
 
+namespace {
+// Zorkcoin ASERT is anchored to genesis (height 0).
+constexpr int kAsertAnchorHeight = 0;
+} // namespace
+
 // Consensus-critical: uses integer arithmetic only (no floating point). Results must be
 // deterministic and identical regardless of implementation or language.
-unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params& params) {
-    // ASERT algorithm constants
-    const int32_t nAnchorHeight = 0; // Genesis block is the anchor for Zorkcoin
-    arith_uint256 bnPowLimit = UintToArith256(params.powLimit);
+unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader* /*pblock*/, const Consensus::Params& params) {
+    const arith_uint256 bnPowLimit = UintToArith256(params.powLimit);
+    const unsigned int nPowLimitCompact = bnPowLimit.GetCompact();
 
-    // Check if we're at the genesis block
-    if (pindexLast == NULL || pindexLast->nHeight < nAnchorHeight) {
-        return bnPowLimit.GetCompact();
+    // Defensive fallback: callers should always pass a valid previous tip.
+    if (pindexLast == nullptr) {
+        return nPowLimitCompact;
     }
 
-    // Find the anchor block (genesis block at height 0)
-    const CBlockIndex* pindexAnchor = pindexLast;
-    while (pindexAnchor && pindexAnchor->nHeight > nAnchorHeight) {
-        pindexAnchor = pindexAnchor->pprev;
-    }
-
-    if (pindexAnchor == NULL || pindexAnchor->nHeight != nAnchorHeight) {
-        // This shouldn't happen if the blockchain is valid
-        return bnPowLimit.GetCompact();
+    // Anchor is fixed at genesis; use skiplist lookup instead of walking pprev every call.
+    const CBlockIndex* pindexAnchor = pindexLast->GetAncestor(kAsertAnchorHeight);
+    if (pindexAnchor == nullptr || pindexAnchor->nHeight != kAsertAnchorHeight) {
+        return nPowLimitCompact;
     }
 
     // Calculate time and height differences
@@ -39,12 +38,10 @@ unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader *pbl
     // (pindexLast), NOT the block being added (pblock). This makes difficulty independent
     // of the new block's timestamp and matches the reference implementation.
     // Zorkcoin uses millisecond timestamps throughout.
-    int64_t nTimeRef = pindexAnchor->pprev
-        ? pindexAnchor->pprev->GetBlockTime()
-        : pindexAnchor->GetBlockTime();
-    int64_t nTimeCurr = pindexLast->GetBlockTime();   // pblock->GetBlockTime();
-    int64_t nTimeDiff = nTimeCurr - nTimeRef;
-    int64_t nHeightDiff = (pindexLast->nHeight + 1) - pindexAnchor->nHeight;
+    const int64_t nTimeRef = pindexAnchor->GetBlockTime();
+    const int64_t nTimeCurr = pindexLast->GetBlockTime();
+    const int64_t nTimeDiff = nTimeCurr - nTimeRef;
+    const int64_t nHeightDiff = pindexLast->nHeight + 1;
 
     // Get the anchor block target
     arith_uint256 bnAnchorTarget;
@@ -53,16 +50,16 @@ unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader *pbl
     // Calculate the exponent
     // Use params.nASERTHalfLife
     // The exponent represents how many half-lives have passed
-    int64_t nExpected = params.nPowTargetSpacing * (nHeightDiff + 1);
-    int64_t exponent = ((nTimeDiff - nExpected) * 65536) / params.nASERTHalfLife;
+    const int64_t nExpected = params.nPowTargetSpacing * (nHeightDiff + 1);
+    const int64_t exponent = ((nTimeDiff - nExpected) * 65536) / params.nASERTHalfLife;
 
     // Decompose exponent into integer and fractional parts
     int64_t shifts = exponent >> 16;
-    uint16_t frac = (uint16_t)exponent;
+    const uint16_t frac = static_cast<uint16_t>(exponent);
 
     // Calculate the factor for the fractional part
-    uint64_t factor = 65536ULL + ((195766423245049ULL * frac + 971821376ULL * frac * frac +
-                                   5127ULL * frac * frac * frac + (1ULL << 47)) >> 48);
+    const uint64_t factor = 65536ULL + ((195766423245049ULL * frac + 971821376ULL * frac * frac +
+                                         5127ULL * frac * frac * frac + (1ULL << 47)) >> 48);
 
     // Calculate next target
     arith_uint256 bnNext = bnAnchorTarget;
@@ -104,8 +101,7 @@ unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader *pbl
         bnNext = arith_uint256(1);
     }
 
-    unsigned int nResult = bnNext.GetCompact();
-    return nResult;
+    return bnNext.GetCompact();
 }
 
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params& params)

@@ -25,7 +25,7 @@ static void CCoinsCaching(benchmark::Bench& bench)
     CCoinsView coinsDummy;
     CCoinsViewCache coins(&coinsDummy);
     std::vector<CMutableTransaction> dummyTransactions =
-        SetupDummyInputs(keystore, coins, {11 * COIN, 50 * COIN, 21 * COIN, 22 * COIN});
+        SetupDummyInputs(keystore, coins, {11 * COIN, 1<<32 /*COIN*/, 21 * COIN, 22 * COIN});
 
     CMutableTransaction t1;
     t1.vin.resize(3);
