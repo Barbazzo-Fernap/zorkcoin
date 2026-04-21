@@ -169,8 +169,8 @@ public:
 
         genesis = CreateGenesisBlock(1786706395136ULL, 3249457866, 0x1e0ffff0, 0x20000000UL, static_cast<CAmount>(1LL << 32));
         consensus.hashGenesisBlock = genesis.GetHash();
-        printf("genesis hash: %s\n", consensus.hashGenesisBlock.ToString().c_str());
-        printf("genesis merkle root: %s\n", genesis.hashMerkleRoot.ToString().c_str());
+        //printf("genesis hash: %s\n", consensus.hashGenesisBlock.ToString().c_str());
+        //printf("genesis merkle root: %s\n", genesis.hashMerkleRoot.ToString().c_str());
         //assert(consensus.hashGenesisBlock == uint256S("0xd3b9f5204ea2f1fa56c05d2290d69c52169d2fc31d090ae4c4f852d1acb7deec"));
         //assert(genesis.hashMerkleRoot == uint256S("0x1466432be37b1ab068fff77e0e320c171a9f0ae823f90835a8909421e9600150"));
 
@@ -270,8 +270,8 @@ public:
         // nBits 0x1c10c6f7: chosen for ~500 MH/s vs nPowTargetSpacing (131072 ms) using the hash≤target mean-work model (KHeavyHash may differ slightly).
         genesis = CreateTestnetGenesisBlock(1776680400000ULL, 0x0048b23a0bfd376bULL, 0x1c10c6f7, 0x20000000UL, static_cast<CAmount>(1LL << 32));
         consensus.hashGenesisBlock = genesis.GetHash();
-        printf("genesis hash testnet: %s\n", consensus.hashGenesisBlock.ToString().c_str());
-        printf("genesis merkle root testnet: %s\n", genesis.hashMerkleRoot.ToString().c_str());
+        //printf("genesis hash testnet: %s\n", consensus.hashGenesisBlock.ToString().c_str());
+        //printf("genesis merkle root testnet: %s\n", genesis.hashMerkleRoot.ToString().c_str());
         //assert(consensus.hashGenesisBlock == uint256S("0xe5b02fc2bcf72023342dca5ca39c2c9786c7e0db9117c7dbf389acd7eaabca4b"));
         //assert(genesis.hashMerkleRoot == uint256S("0xaa691daacab61032ce9ee10b59f22fc8f6a2a2e8364d2628e154c294bf7f2905"));
 
@@ -418,8 +418,8 @@ public:
 
         genesis = CreateGenesisBlock(1765210800000, 0xC0FFEE08, 0x207fffff, 0x20000000UL, static_cast<CAmount>(1LL << 32));
         consensus.hashGenesisBlock = genesis.GetHash();
-        printf("genesis hash regtest: %s\n", consensus.hashGenesisBlock.ToString().c_str());
-        printf("genesis merkle root regtest: %s\n", genesis.hashMerkleRoot.ToString().c_str());
+        //printf("genesis hash regtest: %s\n", consensus.hashGenesisBlock.ToString().c_str());
+        //printf("genesis merkle root regtest: %s\n", genesis.hashMerkleRoot.ToString().c_str());
         //assert(consensus.hashGenesisBlock == uint256S("0x83519b00b0ea8dce7c4e32bcb03070d02df2b49f3a941bb76f3350458cad3658"));
         //assert(genesis.hashMerkleRoot == uint256S("0x1466432be37b1ab068fff77e0e320c171a9f0ae823f90835a8909421e9600150"));
 
