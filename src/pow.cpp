@@ -11,9 +11,41 @@
 #include <primitives/block.h>
 #include <uint256.h>
 
+#include <algorithm>
+
 namespace {
-// Zorkcoin ASERT is anchored to genesis (height 0).
-constexpr int kAsertAnchorHeight = 0;
+// Periodic ASERT anchor (parent chain tip P = pindexLast->nHeight). Genesis anchors blocks
+// until the first 2^16 heights are done (P < 2^16). Thereafter, let m = (P/2^16)*2^16
+// (largest 2^16 boundary <= P). Anchor height (when m <= 9*2^16) is:
+//   MIN( MAX( (m/2^16 - 1), 1 ) * 2^16, m )
+// (integer division throughout). So the first non-genesis anchor is 2^16 through two full
+// periods (until m reaches 3*2^16); the next anchor is 2*2^16, etc.
+//
+// Important: the cutoff is on m, not on P. Example: P = 600000 > 589824, but
+// m = (600000/2^16)*2^16 = 9*2^16 = 589824, so the formula still applies and anchor is 524288.
+// For m > 9*2^16 (P >= 10*2^16), the anchor stays latched at 8*2^16 (524288), same as for m = 9*2^16;
+// it does not revert to genesis.
+constexpr int ASERT_REANCHOR_PERIOD = 1 << 16;
+/** Largest boundary m for which the MIN(MAX(...), m) step runs; equals 9*2^16. */
+constexpr int ASERT_REANCHOR_MAX_M = 9 * ASERT_REANCHOR_PERIOD;
+/** Anchor height for all chains whose aligned boundary m is past ASERT_REANCHOR_MAX_M (8*2^16). */
+constexpr int ASERT_REANCHOR_TAIL_ANCHOR =
+    (ASERT_REANCHOR_MAX_M / ASERT_REANCHOR_PERIOD - 1) * ASERT_REANCHOR_PERIOD;
+
+/** ASERT anchor block height from parent block height P (tip of chain before block being mined). */
+int GetAsertAnchorHeightForParent(int nParentHeight)
+{
+    if (nParentHeight < ASERT_REANCHOR_PERIOD) {
+        return 0;
+    }
+    const int m = (nParentHeight / ASERT_REANCHOR_PERIOD) * ASERT_REANCHOR_PERIOD;
+    if (m > ASERT_REANCHOR_MAX_M) {
+        return ASERT_REANCHOR_TAIL_ANCHOR;
+    }
+    const int k = m / ASERT_REANCHOR_PERIOD;
+    const int inner = std::max(k - 1, 1);
+    return std::min(inner * ASERT_REANCHOR_PERIOD, m);
+}
 } // namespace
 
 // Consensus-critical: uses integer arithmetic only (no floating point). Results must be
@@ -27,9 +59,10 @@ unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader* /*p
         return nPowLimitCompact;
     }
 
-    // Anchor is fixed at genesis; use skiplist lookup instead of walking pprev every call.
-    const CBlockIndex* pindexAnchor = pindexLast->GetAncestor(kAsertAnchorHeight);
-    if (pindexAnchor == nullptr || pindexAnchor->nHeight != kAsertAnchorHeight) {
+    const int nAnchorHeight = GetAsertAnchorHeightForParent(pindexLast->nHeight);
+
+    const CBlockIndex* pindexAnchor = pindexLast->GetAncestor(nAnchorHeight);
+    if (pindexAnchor == nullptr || pindexAnchor->nHeight != nAnchorHeight) {
         return nPowLimitCompact;
     }
 
@@ -41,7 +74,8 @@ unsigned int GravityAsert(const CBlockIndex* pindexLast, const CBlockHeader* /*p
     const int64_t nTimeRef = pindexAnchor->GetBlockTime();
     const int64_t nTimeCurr = pindexLast->GetBlockTime();
     const int64_t nTimeDiff = nTimeCurr - nTimeRef;
-    const int64_t nHeightDiff = pindexLast->nHeight + 1;
+    // Height term relative to anchor (matches prior genesis-only behavior when anchor was 0).
+    const int64_t nHeightDiff = (pindexLast->nHeight - nAnchorHeight) + 1;
 
     // Get the anchor block target
     arith_uint256 bnAnchorTarget;

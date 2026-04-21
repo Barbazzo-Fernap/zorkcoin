@@ -26,20 +26,19 @@
 
 namespace {
 
+/* Must match testnet genesis reward in src/chainparams.cpp (CTestNetParams): static_cast<CAmount>(1LL << 32). */
+static constexpr CAmount TESTNET_GENESIS_REWARD = static_cast<CAmount>(1LL << 32);
+
 CScript BuildTestnetGenesisCoinbaseScript()
 {
-    static const char* const body =
-        "LTC 3083009#41eaf2ed1265ac3e0b09e91c68e1d67d43db1b57092823bb54221f70cecc9d73";
-    assert(strlen(body) == 76);
+    static const char* const miner_info = "Genesis Fifty-Niner";
+    static const char* const motto = "ad astra per aspera";
 
     CScript script;
     script << static_cast<int64_t>(0);
-    script << std::vector<unsigned char>{0x6c, 0xa0, 0x59, 0x43};
-    script << OP_FALSE << OP_IF;
-    script << std::vector<unsigned char>{'o', 'r', 'd'};
-    script << static_cast<int64_t>(0);
-    script << std::vector<unsigned char>((const unsigned char*)body, (const unsigned char*)body + strlen(body));
-    script << OP_ENDIF;
+    script << ParseHex("4361726C");
+    script << std::vector<unsigned char>((const unsigned char*)miner_info, (const unsigned char*)miner_info + strlen(miner_info));
+    script << std::vector<unsigned char>((const unsigned char*)motto, (const unsigned char*)motto + strlen(motto));
 
     assert(script.size() <= 100);
     assert(script.size() >= 2);
@@ -49,14 +48,19 @@ CScript BuildTestnetGenesisCoinbaseScript()
 CBlock CreateTestnetGenesisBlock(uint64_t nTime, uint64_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
 {
     const CScript genesisOutputScript = CScript() << ParseHex("040241e2ab92d48de2889fe28891ceb7cf84e28487d18f70c2aed19753e284ae24588d0429a6a46d555360b9f3b83a60a6c49895a62abad18fd8182c0009492308") << OP_CHECKSIG;
+    static const char* const genesis_opret_msg =
+        "LTC BLK:3093470 -> dd7541bf00674e3c15d2c1115439b5e9b34109a72026d3cdebbf2de4290c426b";
+    const CScript genesisOutputScript2 = CScript() << OP_RETURN << std::vector<unsigned char>((const unsigned char*)genesis_opret_msg, (const unsigned char*)genesis_opret_msg + strlen(genesis_opret_msg));
 
     CMutableTransaction txNew;
     txNew.nVersion = 1;
     txNew.vin.resize(1);
-    txNew.vout.resize(1);
+    txNew.vout.resize(2);
     txNew.vin[0].scriptSig = BuildTestnetGenesisCoinbaseScript();
     txNew.vout[0].nValue = genesisReward;
     txNew.vout[0].scriptPubKey = genesisOutputScript;
+    txNew.vout[1].nValue = 0;
+    txNew.vout[1].scriptPubKey = genesisOutputScript2;
 
     CBlock genesis;
     genesis.nTime = nTime;
@@ -86,8 +90,7 @@ static bool MineCheckProofOfWork(const uint256& hash, unsigned int nBits, const 
 
 static int DoPrint(uint64_t nTime, uint32_t nBits)
 {
-    const CAmount genesisReward = static_cast<CAmount>(50LL) * COIN;
-    CBlock g = CreateTestnetGenesisBlock(nTime, 0, nBits, 0x20000000, genesisReward);
+    CBlock g = CreateTestnetGenesisBlock(nTime, 0, nBits, 0x20000000, TESTNET_GENESIS_REWARD);
     std::cout << "Feed your ASIC / kheavyhash miner:\n";
     std::cout << "  nTime_ms      " << nTime << "\n";
     std::cout << "  nBits         0x" << std::hex << nBits << std::dec << "\n";
@@ -101,7 +104,6 @@ static int DoPrint(uint64_t nTime, uint32_t nBits)
 
 static int DoMine(uint64_t nTime, uint32_t nBits, unsigned nthreads)
 {
-    const CAmount genesisReward = static_cast<CAmount>(50LL) * COIN;
     Consensus::Params consensus{};
     consensus.powLimit = uint256S("00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
 
@@ -113,7 +115,7 @@ static int DoMine(uint64_t nTime, uint32_t nBits, unsigned nthreads)
 
     auto worker = [&](uint64_t start, uint64_t stride) {
         for (uint64_t nonce = start; !winner.load(std::memory_order_acquire); nonce += stride) {
-            CBlock genesis = CreateTestnetGenesisBlock(nTime, nonce, nBits, 0x20000000, genesisReward);
+            CBlock genesis = CreateTestnetGenesisBlock(nTime, nonce, nBits, 0x20000000, TESTNET_GENESIS_REWARD);
             const uint256 powHash = genesis.GetBlockHeader().GetPoWHash();
             total_tried.fetch_add(1, std::memory_order_relaxed);
             if (MineCheckProofOfWork(powHash, nBits, consensus)) {
@@ -148,7 +150,7 @@ int main(int argc, char** argv)
 {
     if (argc < 2) {
         std::cerr << "Usage:\n"
-                  << "  " << argv[0] << " print <nTime_ms> <nBits_hex>   # e.g. print 1775073652484 1f000010\n"
+                  << "  " << argv[0] << " print <nTime_ms> <nBits_hex>   # e.g. print 1776680400000 1c10c6f7\n"
                   << "  " << argv[0] << " mine  <nTime_ms> <nBits_hex> [threads]   # CPU search (easy nBits only)\n";
         return 2;
     }

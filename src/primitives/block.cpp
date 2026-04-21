@@ -5,6 +5,8 @@
 
 #include <primitives/block.h>
 
+#include <cinttypes>
+
 #include <hash.h>
 #include <tinyformat.h>
 #include <util/strencodings.h>
@@ -38,7 +40,7 @@ uint256 CBlockHeader::GetPoWHash() const
 std::string CBlock::ToString() const
 {
     std::stringstream s;
-    s << strprintf("CBlock(hash=%s, ver=0x%08x, hashPrevBlock=%s, hashMerkleRoot=%s, nTime=%u, nBits=%08x, nNonce=%u, vtx=%u)\n",
+    s << strprintf("CBlock(hash=%s, ver=0x%08x, hashPrevBlock=%s, hashMerkleRoot=%s, nTime=%" PRIu64 ", nBits=%08x, nNonce=%" PRIu64 ", vtx=%u)\n",
         GetHash().ToString(),
         nVersion,
         hashPrevBlock.ToString(),

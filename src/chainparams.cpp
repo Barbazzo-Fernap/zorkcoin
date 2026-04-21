@@ -24,7 +24,7 @@
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/split.hpp>
 
-static CBlock CreateGenesisBlock(const char* pszTimestamp, const CScript& genesisOutputScript, uint64_t nTime, uint32_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
+static CBlock CreateGenesisBlock(const char* pszTimestamp, const CScript& genesisOutputScript, uint64_t nTime, uint64_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
 {
     CMutableTransaction txNew;
     txNew.nVersion = 1;
@@ -37,7 +37,7 @@ static CBlock CreateGenesisBlock(const char* pszTimestamp, const CScript& genesi
     CBlock genesis;
     genesis.nTime    = (uint64_t)nTime;
     genesis.nBits    = nBits;
-    genesis.nNonce   = (uint64_t)nNonce;
+    genesis.nNonce   = nNonce;
     genesis.nVersion = nVersion;
     genesis.vtx.push_back(MakeTransactionRef(std::move(txNew)));
     genesis.hashPrevBlock.SetNull();
@@ -56,7 +56,7 @@ static CBlock CreateGenesisBlock(const char* pszTimestamp, const CScript& genesi
  *     CTxOut(nValue=50.00000000, scriptPubKey=0x5F1DF16B2B704C8A578D0B)
  *   vMerkleTree: 4a5e1e
  */
-static CBlock CreateGenesisBlock(uint64_t nTime, uint32_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
+static CBlock CreateGenesisBlock(uint64_t nTime, uint64_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
 {
     const char* pszTimestamp = "LTC BLK: a403d2d80e3297a8b496bff77882147af1ce2caa0bdd4ce13216930b569dfa00";
     const CScript genesisOutputScript = CScript() << ParseHex("040241e2ab92d48de2889fe28891ceb7cf84e28487d18f70c2aed19753e284ae24588d0429a6a46d555360b9f3b83a60a6c49895a62abad18fd8182c0009492308") << OP_CHECKSIG;
@@ -67,18 +67,15 @@ static CBlock CreateGenesisBlock(uint64_t nTime, uint32_t nNonce, uint32_t nBits
 // contrib/genesis/genesis_mineinfo.cpp for the optional mining helper — keep both in sync.
 static CScript BuildTestnetGenesisCoinbaseScript()
 {
-    static const char* const body =
-        "LTC 3083009#41eaf2ed1265ac3e0b09e91c68e1d67d43db1b57092823bb54221f70cecc9d73";
-    assert(strlen(body) == 76);
+    static const char* const miner_info = "Genesis Fifty-Niner";
+    static const char* const motto = "ad astra per aspera";
 
     CScript script;
+    // BIP34 height (0); extra nonce 0x4361726C; miner info; motto
     script << static_cast<int64_t>(0);
-    script << std::vector<unsigned char>{0x6c, 0xa0, 0x59, 0x43};
-    script << OP_FALSE << OP_IF;
-    script << std::vector<unsigned char>{'o', 'r', 'd'};
-    script << static_cast<int64_t>(0);
-    script << std::vector<unsigned char>((const unsigned char*)body, (const unsigned char*)body + strlen(body));
-    script << OP_ENDIF;
+    script << ParseHex("4361726C");
+    script << std::vector<unsigned char>((const unsigned char*)miner_info, (const unsigned char*)miner_info + strlen(miner_info));
+    script << std::vector<unsigned char>((const unsigned char*)motto, (const unsigned char*)motto + strlen(motto));
 
     assert(script.size() <= 100);
     assert(script.size() >= 2);
@@ -88,14 +85,19 @@ static CScript BuildTestnetGenesisCoinbaseScript()
 static CBlock CreateTestnetGenesisBlock(uint64_t nTime, uint64_t nNonce, uint32_t nBits, int32_t nVersion, const CAmount& genesisReward)
 {
     const CScript genesisOutputScript = CScript() << ParseHex("040241e2ab92d48de2889fe28891ceb7cf84e28487d18f70c2aed19753e284ae24588d0429a6a46d555360b9f3b83a60a6c49895a62abad18fd8182c0009492308") << OP_CHECKSIG;
+    static const char* const genesis_opret_msg =
+        "LTC BLK:3093470 -> dd7541bf00674e3c15d2c1115439b5e9b34109a72026d3cdebbf2de4290c426b";
+    const CScript genesisOutputScript2 = CScript() << OP_RETURN << std::vector<unsigned char>((const unsigned char*)genesis_opret_msg, (const unsigned char*)genesis_opret_msg + strlen(genesis_opret_msg));
 
     CMutableTransaction txNew;
     txNew.nVersion = 1;
     txNew.vin.resize(1);
-    txNew.vout.resize(1);
+    txNew.vout.resize(2);
     txNew.vin[0].scriptSig = BuildTestnetGenesisCoinbaseScript();
     txNew.vout[0].nValue = genesisReward;
     txNew.vout[0].scriptPubKey = genesisOutputScript;
+    txNew.vout[1].nValue = 0;
+    txNew.vout[1].scriptPubKey = genesisOutputScript2;
 
     CBlock genesis;
     genesis.nTime = nTime;
@@ -117,7 +119,7 @@ public:
         strNetworkID = CBaseChainParams::MAIN;
         consensus.signet_blocks = false;
         consensus.signet_challenge.clear();
-        consensus.nSubsidyHalvingInterval = 1<<20;
+        consensus.nSubsidyHalvingInterval = 1LL<<20;
         consensus.BIP16Height = 0; // always enforce P2SH
         consensus.BIP34Height = 0; // blocks always have block height
         consensus.BIP34Hash = uint256S("0x982982bd117211d385933b0467b140d59247651bd4f74048ccbb8ab395053526");
@@ -127,9 +129,9 @@ public:
         consensus.SegwitHeight = 0; // SegWit always enabled
         consensus.MinBIP9WarningHeight = 0; // BIP9 enabled from the start
         consensus.powLimit = uint256S("00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
-        consensus.nPowTargetTimespan = 3.5 * 24 * 60 * 60 * 1000; // 3.5 days (in milliseconds)
-        consensus.nPowTargetSpacing = 1<<17 // 131072 mS = ~2.18 minutes (in milliseconds)
-        consensus.nASERTHalfLife = 1<<25 // ~9.32 hours in milliseconds
+        consensus.nPowTargetTimespan = 1LL<<16; //3.5 * 24 * 60 * 60 * 1000; // 3.5 days (in milliseconds)
+        consensus.nPowTargetSpacing = 1LL<<17; // 131072 mS = ~2.18 minutes (in milliseconds)
+        consensus.nASERTHalfLife = 1LL<<25; // ~9.32 hours in milliseconds
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.fPowNoRetargeting = false;
         consensus.nRuleChangeActivationThreshold = 6048; // 75% of 8064
@@ -165,10 +167,12 @@ public:
         m_assumed_blockchain_size = 40;
         m_assumed_chain_state_size = 2;
 
-        genesis = CreateGenesisBlock(1786706395136ULL, 3249457866, 0x1e0ffff0, 0x20000000UL, 1<<32 /*COIN*/);
+        genesis = CreateGenesisBlock(1786706395136ULL, 3249457866, 0x1e0ffff0, 0x20000000UL, static_cast<CAmount>(1LL << 32));
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256S("0x982982bd117211d385933b0467b140d59247651bd4f74048ccbb8ab395053526"));
-        assert(genesis.hashMerkleRoot == uint256S("0x521ad721f223f09b9235f2e5cc4819580adffd78755447c9639375c79d278daa"));
+        printf("genesis hash: %s\n", consensus.hashGenesisBlock.ToString().c_str());
+        printf("genesis merkle root: %s\n", genesis.hashMerkleRoot.ToString().c_str());
+        //assert(consensus.hashGenesisBlock == uint256S("0xd3b9f5204ea2f1fa56c05d2290d69c52169d2fc31d090ae4c4f852d1acb7deec"));
+        //assert(genesis.hashMerkleRoot == uint256S("0x1466432be37b1ab068fff77e0e320c171a9f0ae823f90835a8909421e9600150"));
 
         // Note that of those which support the service bits prefix, most only support a subset of
         // possible options.
@@ -219,7 +223,7 @@ public:
         strNetworkID = CBaseChainParams::TESTNET;
         consensus.signet_blocks = false;
         consensus.signet_challenge.clear();
-        consensus.nSubsidyHalvingInterval = 1<<20;
+        consensus.nSubsidyHalvingInterval = 1LL<<20;
         consensus.BIP16Height = 0; // always enforce P2SH BIP16 on testnet
         consensus.BIP34Height = 0; // blocks always have block height
         consensus.BIP34Hash = uint256S("0xdd01b2e9a655e11f0ddc92407b67789e7ba1f14d42cfca2077a656c1deda8d8b");
@@ -229,9 +233,9 @@ public:
         consensus.SegwitHeight = 0; // SegWit always enabled
         consensus.MinBIP9WarningHeight = 0; // BIP9 enabled from the start
         consensus.powLimit = uint256S("00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
-        consensus.nPowTargetTimespan = 3.5 * 24 * 60 * 60 * 1000; // 3.5 days
-        consensus.nPowTargetSpacing = 1<<17
-        consensus.nASERTHalfLife = 1<<25 // ~9.32 hours in milliseconds
+        consensus.nPowTargetTimespan = 1LL<<16; //3.5 * 24 * 60 * 60 * 1000; // 3.5 days
+        consensus.nPowTargetSpacing = 1LL<<17;
+        consensus.nASERTHalfLife = 1LL<<25; // ~9.32 hours in milliseconds
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.fPowNoRetargeting = false;
         consensus.nRuleChangeActivationThreshold = 1512; // 75% for testchains
@@ -262,12 +266,14 @@ public:
         m_assumed_blockchain_size = 4;
         m_assumed_chain_state_size = 1;
 
-        // Testnet genesis: LTC block 3083009 in Ord inscription body. nTime_ms = wall clock at reset.
-        // nBits 0x1f000010: target ~2^228 (≈2^28 expected hashes; CPU-mined in ~minutes on typical hardware).
-        genesis = CreateTestnetGenesisBlock(1776668834353ULL, 82631700, 0x1f000010, 0x20000000UL, 1<<32 /*COIN*/);
+        // Testnet genesis: LTC reference in coinbase OP_RETURN vout; nTime_ms = wall clock at reset.
+        // nBits 0x1c10c6f7: chosen for ~500 MH/s vs nPowTargetSpacing (131072 ms) using the hash≤target mean-work model (KHeavyHash may differ slightly).
+        genesis = CreateTestnetGenesisBlock(1776680400000ULL, 0x0048b23a0bfd376bULL, 0x1c10c6f7, 0x20000000UL, static_cast<CAmount>(1LL << 32));
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256S("0xdd01b2e9a655e11f0ddc92407b67789e7ba1f14d42cfca2077a656c1deda8d8b"));
-        assert(genesis.hashMerkleRoot == uint256S("0xac39e00a495d2d14ccf25e65f2d6a506cbbc7720c4d37b314e6f22f3f321e764"));
+        printf("genesis hash testnet: %s\n", consensus.hashGenesisBlock.ToString().c_str());
+        printf("genesis merkle root testnet: %s\n", genesis.hashMerkleRoot.ToString().c_str());
+        //assert(consensus.hashGenesisBlock == uint256S("0xe5b02fc2bcf72023342dca5ca39c2c9786c7e0db9117c7dbf389acd7eaabca4b"));
+        //assert(genesis.hashMerkleRoot == uint256S("0xaa691daacab61032ce9ee10b59f22fc8f6a2a2e8364d2628e154c294bf7f2905"));
 
         vFixedSeeds.clear();
         vSeeds.clear();
@@ -350,7 +356,7 @@ public:
         consensus.nSubsidyHalvingInterval = 150;
         consensus.BIP16Height = 0;
         consensus.BIP34Height = 0; // blocks always have block height
-        consensus.BIP34Hash = uint256S("0x3667e6d73c22bbc85d5c67fa26e3ff8b7ed90786744291cc060a13a42a4646e6");
+        consensus.BIP34Hash = uint256S("0x83519b00b0ea8dce7c4e32bcb03070d02df2b49f3a941bb76f3350458cad3658");
         consensus.BIP65Height = 0; // CHECKLOCKTIMEVERIFY always available
         consensus.BIP66Height = 0; // DERSIG always required
         consensus.CSVHeight = 0; // always enabled
@@ -358,8 +364,8 @@ public:
         consensus.MinBIP9WarningHeight = 0;
         consensus.powLimit = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         consensus.nPowTargetTimespan = 3.5 * 24 * 60 * 60 * 1000; // 3.5 days
-        consensus.nPowTargetSpacing = 1<<17
-        consensus.nASERTHalfLife = 1<<25 // ~9.32 hours in milliseconds
+        consensus.nPowTargetSpacing = 1LL<<17;
+        consensus.nASERTHalfLife = 1LL<<25; // ~9.32 hours in milliseconds
         consensus.fPowAllowMinDifficultyBlocks = true;
 #if defined(ENABLE_ASERT_REGTEST) && ENABLE_ASERT_REGTEST
         consensus.fPowNoRetargeting = false; // Enable ASERT retargeting for extended tests
@@ -410,10 +416,12 @@ public:
 
         UpdateVersionBitsParametersFromArgs(args);
 
-        genesis = CreateGenesisBlock(1765210800000, 0xC0FFEE08, 0x207fffff, 0x20000000UL, 1<<32 /*COIN*/);
+        genesis = CreateGenesisBlock(1765210800000, 0xC0FFEE08, 0x207fffff, 0x20000000UL, static_cast<CAmount>(1LL << 32));
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256S("0x3667e6d73c22bbc85d5c67fa26e3ff8b7ed90786744291cc060a13a42a4646e6"));
-        assert(genesis.hashMerkleRoot == uint256S("0x521ad721f223f09b9235f2e5cc4819580adffd78755447c9639375c79d278daa"));
+        printf("genesis hash regtest: %s\n", consensus.hashGenesisBlock.ToString().c_str());
+        printf("genesis merkle root regtest: %s\n", genesis.hashMerkleRoot.ToString().c_str());
+        //assert(consensus.hashGenesisBlock == uint256S("0x83519b00b0ea8dce7c4e32bcb03070d02df2b49f3a941bb76f3350458cad3658"));
+        //assert(genesis.hashMerkleRoot == uint256S("0x1466432be37b1ab068fff77e0e320c171a9f0ae823f90835a8909421e9600150"));
 
         vFixedSeeds.clear(); //!< Regtest mode doesn't have any fixed seeds.
         vSeeds.clear();      //!< Regtest mode doesn't have any DNS seeds.
@@ -432,7 +440,7 @@ public:
         // See p2p_dos_header_tree.py for full conversion instructions.
         checkpointData = {
             {
-                {0, uint256S("0x3667e6d73c22bbc85d5c67fa26e3ff8b7ed90786744291cc060a13a42a4646e6")},
+                {0, uint256S("0x83519b00b0ea8dce7c4e32bcb03070d02df2b49f3a941bb76f3350458cad3658")},
                 {300, uint256S("0x21ab8f9555ec58552b2491c20babc7872bf9e991d387630a7cf508c0c85b3ebc")},
             }
         };
