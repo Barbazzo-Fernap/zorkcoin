@@ -26,7 +26,7 @@ set(CMAKE_AUTOUIC ON)
 
 # zorkcoin-qt: link stack mirrors Makefile.qt.include zorkcoin_qt_ldadd (simplified).
 add_executable(zorkcoin-qt
-  ${CMAKE_SOURCE_DIR}/src/qt/main.cpp
+  main.cpp
 )
 target_include_directories(zorkcoin-qt PRIVATE
   ${ZORKCOIN_COMMON_INCLUDES}
@@ -48,10 +48,10 @@ set_target_properties(zorkcoin-qt PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/qt
 )
 
-message(WARNING "CMake Qt build is minimal (main.cpp only). For full GUI, use Autotools or extend src/cmake/qt/CMakeLists.txt with libbitcoinqt sources and generated moc/uic/rcc.")
+message(WARNING "CMake Qt build is minimal (main.cpp only). For full GUI, use Autotools or extend src/qt/CMakeLists.txt with libbitcoinqt sources and generated moc/uic/rcc.")
 
 if(BUILD_MULTIPROCESS)
-  add_executable(zorkcoin-gui ${CMAKE_SOURCE_DIR}/src/qt/main.cpp)
+  add_executable(zorkcoin-gui main.cpp)
   target_include_directories(zorkcoin-gui PRIVATE ${ZORKCOIN_COMMON_INCLUDES})
   target_compile_definitions(zorkcoin-gui PRIVATE QT_NO_KEYWORDS)
   zorkcoin_link_daemon(zorkcoin-gui)

@@ -75,7 +75,7 @@ On Linux, `libbitcoin_*` archives have circular references (e.g. `init` ↔ wall
 ## Troubleshooting
 
 - **pkg-config**: Set `PKG_CONFIG_PATH` if dependencies are in a non-standard prefix; use `CMAKE_PREFIX_PATH` for CMake `find_package` (e.g. Qt).
-- **Qt**: `zorkcoin-qt` is a minimal CMake target; full GUI parity requires extending `src/cmake/qt/CMakeLists.txt` toward `src/Makefile.qt.include`.
+- **Qt**: `zorkcoin-qt` is a minimal CMake target; full GUI parity requires extending [`src/qt/CMakeLists.txt`](../src/qt/CMakeLists.txt) toward `src/Makefile.qt.include`.
 - **Stale secp in-tree configure**: If `src/secp256k1-zkp/configure` complains the source directory is already configured, run `make -C src/secp256k1-zkp distclean` or let `cmake/secp256k1_configure.sh` do it when `config.status` is present.
 
 ## Validation checklist

@@ -2,8 +2,6 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZorkcoinSources.cmake)
-
 #=============================
 # Common include paths and helpers
 #=============================
@@ -44,69 +42,85 @@ function(zorkcoin_target_common name)
   endif()
 endfunction()
 
-#=============================
-# libmw
-#=============================
-set(LIBMW_SRC ${LIBMW_SOURCES})
-if(ENABLE_WALLET)
-  list(APPEND LIBMW_SRC ${LIBMW_WALLET_SOURCES})
-endif()
-add_library(bitcoin_libmw STATIC ${LIBMW_SRC})
-zorkcoin_target_common(bitcoin_libmw)
-add_dependencies(bitcoin_libmw gen_build_header)
-
+add_subdirectory(libmw)
 add_subdirectory(crypto)
 add_subdirectory(util)
 add_subdirectory(consensus)
 add_subdirectory(common)
+add_subdirectory(wallet)
+add_subdirectory(zmq)
 
 #=============================
 # Core static libraries
 #=============================
-add_library(bitcoin_cli STATIC ${LIBBITCOIN_CLI_SOURCES})
+add_library(bitcoin_cli STATIC
+  compat/stdin.cpp
+  rpc/client.cpp
+)
 zorkcoin_target_common(bitcoin_cli)
 
-if(ENABLE_TESTS OR ENABLE_BENCH)
-  add_library(test_util STATIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/blockfilter.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/logging.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/mining.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/net.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/setup_common.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/str.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/transaction_utils.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/validation.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/wallet.cpp
-  )
-  zorkcoin_target_common(test_util)
-endif()
+add_subdirectory(test/util)
 
+set(_server_src
+  addrdb.cpp
+  addrman.cpp
+  banman.cpp
+  blockencodings.cpp
+  blockfilter.cpp
+  chain.cpp
+  consensus/tx_verify.cpp
+  dbwrapper.cpp
+  flatfile.cpp
+  httprpc.cpp
+  httpserver.cpp
+  index/base.cpp
+  index/blockfilterindex.cpp
+  index/txindex.cpp
+  init.cpp
+  interfaces/chain.cpp
+  interfaces/node.cpp
+  miner.cpp
+  mweb/mweb_miner.cpp
+  mweb/mweb_node.cpp
+  net.cpp
+  net_processing.cpp
+  node/coin.cpp
+  node/coinstats.cpp
+  node/context.cpp
+  node/psbt.cpp
+  node/transaction.cpp
+  node/ui_interface.cpp
+  noui.cpp
+  policy/fees.cpp
+  policy/rbf.cpp
+  policy/settings.cpp
+  pow.cpp
+  rest.cpp
+  rpc/blockchain.cpp
+  rpc/mining.cpp
+  rpc/misc.cpp
+  rpc/net.cpp
+  rpc/rawtransaction.cpp
+  rpc/server.cpp
+  script/sigcache.cpp
+  shutdown.cpp
+  signet.cpp
+  timedata.cpp
+  torcontrol.cpp
+  txdb.cpp
+  txrequest.cpp
+  txmempool.cpp
+  validation.cpp
+  validationinterface.cpp
+  versionbits.cpp
+)
 if(ENABLE_WALLET)
-  set(WALLET_SRC ${LIBBITCOIN_WALLET_SOURCES})
-  if(USE_SQLITE)
-    list(APPEND WALLET_SRC ${CMAKE_CURRENT_SOURCE_DIR}/wallet/sqlite.cpp)
-  endif()
-  add_library(bitcoin_wallet STATIC ${WALLET_SRC})
-  zorkcoin_target_common(bitcoin_wallet)
-  if(BDB_CFLAGS_LIST)
-    target_compile_options(bitcoin_wallet PRIVATE ${BDB_CFLAGS_LIST})
-  endif()
-  add_library(bitcoin_wallet_tool STATIC ${LIBBITCOIN_WALLET_TOOL_SOURCES})
-  zorkcoin_target_common(bitcoin_wallet_tool)
-endif()
-
-if(ENABLE_ZMQ_VALUE)
-  add_library(bitcoin_zmq STATIC ${LIBBITCOIN_ZMQ_SOURCES})
-  zorkcoin_target_common(bitcoin_zmq)
-endif()
-
-set(SERVER_SRC ${LIBBITCOIN_SERVER_SOURCES})
-if(ENABLE_WALLET)
-  list(APPEND SERVER_SRC ${CMAKE_CURRENT_SOURCE_DIR}/wallet/init.cpp)
+  list(APPEND _server_src wallet/init.cpp)
 else()
-  list(APPEND SERVER_SRC ${CMAKE_CURRENT_SOURCE_DIR}/dummywallet.cpp)
+  list(APPEND _server_src dummywallet.cpp)
 endif()
-add_library(bitcoin_server STATIC ${SERVER_SRC})
+
+add_library(bitcoin_server STATIC ${_server_src})
 zorkcoin_target_common(bitcoin_server)
 
 # GNU ld: static libbitcoin_* have circular refs (init<->wallet, server<->zmq/libmw).
@@ -367,7 +381,7 @@ if(NOT ENABLE_FUZZ)
   string(TOLOWER "${WITH_GUI}" _gui)
   if(NOT _gui STREQUAL "no")
     if(_gui STREQUAL "qt5" OR _gui STREQUAL "yes")
-      add_subdirectory(cmake/qt)
+      add_subdirectory(qt)
     endif()
   endif()
 endif()

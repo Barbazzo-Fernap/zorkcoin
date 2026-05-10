@@ -172,6 +172,8 @@ endif()
 #=============================
 # Subdirectories
 #=============================
+# Main tree: [`src/CMakeLists.txt`](src/CMakeLists.txt) orchestrates targets; per-area
+# lists live under `src/<area>/CMakeLists.txt` (Bitcoin Core-style layout).
 add_subdirectory(src)
 
 #=============================
