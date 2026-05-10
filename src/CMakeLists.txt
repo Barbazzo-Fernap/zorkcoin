@@ -1,5 +1,12 @@
+# Copyright (c) 2024-present The Zork Network developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or https://opensource.org/license/mit.
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZorkcoinSources.cmake")
 
+#=============================
+# Common include paths and helpers
+#=============================
 set(ZORKCOIN_COMMON_INCLUDES
   "${CMAKE_BINARY_DIR}/src"
   "${CMAKE_SOURCE_DIR}/src"
@@ -35,7 +42,9 @@ function(zorkcoin_target_common name)
   endif()
 endfunction()
 
-# --- libmw ---
+#=============================
+# libmw
+#=============================
 set(LIBMW_SRC ${LIBMW_SOURCES})
 if(ENABLE_WALLET)
   list(APPEND LIBMW_SRC ${LIBMW_WALLET_SOURCES})
@@ -44,7 +53,9 @@ add_library(bitcoin_libmw STATIC ${LIBMW_SRC})
 zorkcoin_target_common(bitcoin_libmw)
 add_dependencies(bitcoin_libmw gen_build_header)
 
-# --- crypto ---
+#=============================
+# Crypto (SIMD object libraries)
+#=============================
 set(CRYPTO_BASE ${LIBBITCOIN_CRYPTO_BASE_SOURCES})
 if(ENABLE_ASM)
   list(APPEND CRYPTO_BASE "${CMAKE_CURRENT_SOURCE_DIR}/crypto/sha256_sse4.cpp")
@@ -82,6 +93,9 @@ if(ENABLE_SHANI)
   list(APPEND BITCOIN_CRYPTO_LIBS bitcoin_crypto_shani)
 endif()
 
+#=============================
+# Core static libraries
+#=============================
 add_library(bitcoin_consensus STATIC ${LIBBITCOIN_CONSENSUS_SOURCES})
 zorkcoin_target_common(bitcoin_consensus)
 
@@ -157,6 +171,9 @@ else()
   set(ZORKCOIN_LINKER_GROUP_END "")
 endif()
 
+#=============================
+# Link helpers (mirrors Makefile.am *_LDADD)
+#=============================
 # Static archives only (Makefile.am zorkcoin_bin_ldadd through LIBMW/SECP/LEVELDB).
 function(zorkcoin_link_zorkcoin_bin_ldadd_inner target)
   if(ENABLE_WALLET)
@@ -316,6 +333,9 @@ macro(zorkcoin_add_wallet_exe tgt src)
   zorkcoin_link_wallet_exe(${tgt})
 endmacro()
 
+#=============================
+# Executables
+#=============================
 if(WITH_DAEMON AND NOT ENABLE_FUZZ)
   zorkcoin_add_daemon(zorkcoind bitcoind.cpp)
 endif()
@@ -353,6 +373,9 @@ if(NOT ENABLE_FUZZ)
   endif()
 endif()
 
+#=============================
+# libbitcoinconsensus
+#=============================
 if(WITH_LIBS AND NOT ENABLE_FUZZ)
   add_library(bitcoinconsensus SHARED
     ${CMAKE_CURRENT_SOURCE_DIR}/support/cleanse.cpp
@@ -370,6 +393,9 @@ if(WITH_LIBS AND NOT ENABLE_FUZZ)
   install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/script/bitcoinconsensus.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 endif()
 
+#=============================
+# Tests, benchmarks, and fuzz
+#=============================
 if(ENABLE_TESTS AND NOT ENABLE_FUZZ)
   add_subdirectory(cmake/test_suite)
 endif()
@@ -382,6 +408,9 @@ if(ENABLE_FUZZ)
   add_subdirectory(cmake/fuzz)
 endif()
 
+#=============================
+# Qt GUI
+#=============================
 if(NOT ENABLE_FUZZ)
   string(TOLOWER "${WITH_GUI}" _gui)
   if(NOT _gui STREQUAL "no")

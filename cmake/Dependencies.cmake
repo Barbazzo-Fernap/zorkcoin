@@ -1,3 +1,10 @@
+# Copyright (c) 2024-present The Zork Network developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or https://opensource.org/license/mit.
+
+#=============================
+# Required packages
+#=============================
 include(CheckIncludeFile)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -15,6 +22,9 @@ endif()
 find_package(OpenSSL REQUIRED)
 find_package(fmt REQUIRED)
 
+#=============================
+# libevent
+#=============================
 pkg_check_modules(libevent IMPORTED_TARGET libevent>=2.0.21)
 if(NOT libevent_FOUND)
   message(FATAL_ERROR "libevent >= 2.0.21 not found (pkg-config)")
@@ -26,6 +36,9 @@ if(NOT WIN32)
   endif()
 endif()
 
+#=============================
+# ZeroMQ
+#=============================
 set(ENABLE_ZMQ_VALUE 0)
 if(ENABLE_ZMQ)
   pkg_check_modules(libzmq IMPORTED_TARGET libzmq>=4)
@@ -36,6 +49,9 @@ if(ENABLE_ZMQ)
   endif()
 endif()
 
+#=============================
+# Wallet (Berkeley DB and SQLite)
+#=============================
 if(ENABLE_WALLET)
   if(BDB_LIBS AND BDB_CFLAGS)
     separate_arguments(BDB_CFLAGS_LIST NATIVE_COMMAND "${BDB_CFLAGS}")
@@ -60,6 +76,9 @@ else()
   set(USE_SQLITE 0)
 endif()
 
+#=============================
+# miniupnpc
+#=============================
 set(HAVE_MINIUPNPC 0)
 if(NOT WITH_MINIUPNPC STREQUAL "no")
   check_include_file("miniupnpc/miniwget.h" HAVE_MINIUPNPC_MINIWGET_H)
@@ -82,6 +101,9 @@ if(NOT HAVE_MINIUPNPC)
   set(USE_UPNP_LINE "/* #undef USE_UPNP */")
 endif()
 
+#=============================
+# UniValue
+#=============================
 if(WITH_SYSTEM_UNIVALUE)
   pkg_check_modules(libunivalue IMPORTED_TARGET REQUIRED libunivalue>=1.0.4)
   set(EMBEDDED_UNIVALUE OFF)
@@ -89,6 +111,9 @@ else()
   set(EMBEDDED_UNIVALUE ON)
 endif()
 
+#=============================
+# Multiprocess (optional)
+#=============================
 set(BUILD_MULTIPROCESS OFF)
 if(ENABLE_MULTIPROCESS)
   pkg_check_modules(libmultiprocess libmultiprocess)
@@ -99,9 +124,12 @@ if(ENABLE_MULTIPROCESS)
   endif()
 endif()
 
+#=============================
+# Generated headers and config files
+#=============================
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/src/config")
 configure_file(
-  "${CMAKE_SOURCE_DIR}/cmake/bitcoin-config.h.cmake.in"
+  "${PROJECT_SOURCE_DIR}/cmake/bitcoin-config.h.cmake.in"
   "${CMAKE_BINARY_DIR}/src/config/bitcoin-config.h"
   @ONLY
 )
@@ -143,7 +171,7 @@ else()
 endif()
 
 configure_file(
-  "${CMAKE_SOURCE_DIR}/test/config.ini.cmake.in"
+  "${PROJECT_SOURCE_DIR}/test/config.ini.cmake.in"
   "${CMAKE_BINARY_DIR}/test/config.ini"
   @ONLY
 )

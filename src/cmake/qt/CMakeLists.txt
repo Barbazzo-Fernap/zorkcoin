@@ -1,3 +1,7 @@
+# Copyright (c) 2024-present The Zork Network developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or https://opensource.org/license/mit.
+
 # Qt GUI: full parity requires moc/uic/rcc rules (see src/Makefile.qt.include).
 # This module wires find_package and documents the gap; extend with AUTOMOC targets.
 

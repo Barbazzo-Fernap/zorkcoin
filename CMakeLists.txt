@@ -1,4 +1,23 @@
+# Copyright (c) 2024-present The Zork Network developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or https://opensource.org/license/mit.
+
+# Ubuntu 20.04 LTS Focal, https://wiki.ubuntu.com/Releases:
+#  - CMake 3.16.3, https://packages.ubuntu.com/focal/cmake
+#
+# Ubuntu 22.04 LTS Jammy Jellyfish, EOSS in June 2027:
+#  - CMake 3.22.1, https://packages.ubuntu.com/jammy/cmake
 cmake_minimum_required(VERSION 3.16)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+  message(FATAL_ERROR "In-source builds are not allowed.")
+endif()
+
+if(POLICY CMP0171)
+  # `codegen` is a reserved target name.
+  # See: https://cmake.org/cmake/help/latest/policy/CMP0171.html
+  cmake_policy(SET CMP0171 NEW)
+endif()
 
 project(ZorkNetworkNode
   VERSION 0.1.2
@@ -6,6 +25,9 @@ project(ZorkNetworkNode
   LANGUAGES C CXX
 )
 
+#=============================
+# Project / package metadata
+#=============================
 # clientversion.h / bitcoin-config.h (mirrors define() lines in configure.ac)
 set(CLIENT_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
 set(CLIENT_VERSION_MINOR ${PROJECT_VERSION_MINOR})
@@ -13,13 +35,19 @@ set(CLIENT_VERSION_REVISION ${PROJECT_VERSION_PATCH})
 set(CLIENT_VERSION_BUILD 0)
 set(CLIENT_VERSION_IS_RELEASE 1)
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+#=============================
+# CMake module path and includes
+#=============================
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 include(GNUInstallDirs)
 include(FeatureSummary)
 enable_testing()
-include(cmake/Options.cmake)
+include(Options)
 
+#=============================
+# C++ language standard
+#=============================
 if(ENABLE_CXX17 OR ENABLE_FUZZ)
   set(CMAKE_CXX_STANDARD 17)
 else()
@@ -28,6 +56,9 @@ endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+#=============================
+# Compile definitions
+#=============================
 # CMake Release/MinSizeRel/RelWithDebInfo default to -DNDEBUG; Autotools does not.
 # compat/assumptions.h and util/check.h require assertions at runtime.
 foreach(_v
@@ -46,11 +77,20 @@ add_compile_definitions(
   __STDC_FORMAT_MACROS
 )
 
-include(cmake/BitcoinConfig.cmake)
-include(cmake/Dependencies.cmake)
+#=============================
+# Feature detection and dependencies
+#=============================
+include(BitcoinConfig)
+include(Dependencies)
 
+#=============================
+# Output directories
+#=============================
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/src")
 
+#=============================
+# Bundled third-party libraries
+#=============================
 # Embedded crc32c + leveldb (see doc/build-cmake.md)
 set(CRC32C_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(CRC32C_BUILD_BENCHMARKS OFF CACHE BOOL "" FORCE)
@@ -65,6 +105,9 @@ set(LEVELDB_INSTALL OFF CACHE BOOL "" FORCE)
 set(LEVELDB_BUNDLED_CRC32C ON CACHE BOOL "" FORCE)
 add_subdirectory(src/leveldb EXCLUDE_FROM_ALL)
 
+#=============================
+# secp256k1-zkp (ExternalProject)
+#=============================
 include(ExternalProject)
 set(SECP_INSTALL_DIR "${CMAKE_BINARY_DIR}/secp256k1-install")
 ExternalProject_Add(secp256k1_zkp_ext
@@ -117,8 +160,14 @@ if(EMBEDDED_UNIVALUE)
   )
 endif()
 
+#=============================
+# Subdirectories
+#=============================
 add_subdirectory(src)
 
+#=============================
+# IDE convenience targets
+#=============================
 # CMake Tools / VS Code: the generator's built-in target is usually named `clean`, but it is often
 # omitted from the "CMake: Build Target" picker. This alias is a normal custom target so you can
 # pick **ide-clean** from the target list (same effect as palette **CMake: Clean**).

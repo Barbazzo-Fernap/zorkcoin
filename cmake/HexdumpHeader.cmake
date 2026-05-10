@@ -1,4 +1,8 @@
-# Generate C headers from binary files (mirrors %.json.h / %.raw.h rules in Makefile.test.include)
+# Copyright (c) 2024-present The Zork Network developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or https://opensource.org/license/mit.
+
+# Generate C headers from binary files (mirrors %.json.h / %.raw.h rules in Makefile.test.include).
 function(zorkcoin_hexdump_header out_var input_file namespace_prefix)
   get_filename_component(base "${input_file}" NAME_WE)
   get_filename_component(out_dir "${input_file}" DIRECTORY)

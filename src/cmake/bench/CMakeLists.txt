@@ -1,3 +1,7 @@
+# Copyright (c) 2024-present The Zork Network developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or https://opensource.org/license/mit.
+
 include("${CMAKE_SOURCE_DIR}/src/cmake/bench_sources.cmake")
 
 set(_gen_py "${CMAKE_SOURCE_DIR}/cmake/json_raw_header.py")
