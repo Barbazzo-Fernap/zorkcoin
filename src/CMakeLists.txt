@@ -2,38 +2,40 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZorkcoinSources.cmake")
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/ZorkcoinSources.cmake)
 
 #=============================
 # Common include paths and helpers
 #=============================
 set(ZORKCOIN_COMMON_INCLUDES
-  "${CMAKE_BINARY_DIR}/src"
-  "${CMAKE_SOURCE_DIR}/src"
-  "${CMAKE_SOURCE_DIR}/src/secp256k1-zkp/include"
-  "${CMAKE_SOURCE_DIR}/src/libmw/include"
-  "${CMAKE_SOURCE_DIR}/src/libmw/deps/caches/include"
-  "${CMAKE_SOURCE_DIR}/src/libmw/deps/ghc/include"
-  "${CMAKE_SOURCE_DIR}/src/libmw/deps/mio/include"
-  "${CMAKE_SOURCE_DIR}/src/libmw/deps/crypto/include"
-  "${CMAKE_SOURCE_DIR}/src/leveldb/include"
-  "${CMAKE_SOURCE_DIR}/src/leveldb/helpers/memenv"
+  ${CMAKE_BINARY_DIR}/src
+  ${CMAKE_SOURCE_DIR}/src
+  ${CMAKE_SOURCE_DIR}/src/secp256k1-zkp/include
+  ${CMAKE_SOURCE_DIR}/src/libmw/include
+  ${CMAKE_SOURCE_DIR}/src/libmw/deps/caches/include
+  ${CMAKE_SOURCE_DIR}/src/libmw/deps/ghc/include
+  ${CMAKE_SOURCE_DIR}/src/libmw/deps/mio/include
+  ${CMAKE_SOURCE_DIR}/src/libmw/deps/crypto/include
+  ${CMAKE_SOURCE_DIR}/src/leveldb/include
+  ${CMAKE_SOURCE_DIR}/src/leveldb/helpers/memenv
 )
 
 if(EMBEDDED_UNIVALUE)
-  list(APPEND ZORKCOIN_COMMON_INCLUDES "${CMAKE_SOURCE_DIR}/src/univalue/include")
+  list(APPEND ZORKCOIN_COMMON_INCLUDES ${CMAKE_SOURCE_DIR}/src/univalue/include)
 endif()
 
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/obj")
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/obj)
 add_custom_command(
-  OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/obj/build.h"
-  COMMAND "${CMAKE_SOURCE_DIR}/share/genbuild.sh"
-          "${CMAKE_CURRENT_BINARY_DIR}/obj/build.h"
-          "${CMAKE_SOURCE_DIR}"
+  OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/obj/build.h
+  COMMAND ${CMAKE_SOURCE_DIR}/share/genbuild.sh
+    ${CMAKE_CURRENT_BINARY_DIR}/obj/build.h
+    ${CMAKE_SOURCE_DIR}
   COMMENT "Generating build.h"
   VERBATIM
 )
-add_custom_target(gen_build_header DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/obj/build.h")
+add_custom_target(gen_build_header
+  DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/obj/build.h
+)
 
 function(zorkcoin_target_common name)
   target_include_directories(${name} PRIVATE ${ZORKCOIN_COMMON_INCLUDES})
@@ -58,7 +60,7 @@ add_dependencies(bitcoin_libmw gen_build_header)
 #=============================
 set(CRYPTO_BASE ${LIBBITCOIN_CRYPTO_BASE_SOURCES})
 if(ENABLE_ASM)
-  list(APPEND CRYPTO_BASE "${CMAKE_CURRENT_SOURCE_DIR}/crypto/sha256_sse4.cpp")
+  list(APPEND CRYPTO_BASE ${CMAKE_CURRENT_SOURCE_DIR}/crypto/sha256_sse4.cpp)
 endif()
 add_library(bitcoin_crypto_base STATIC ${CRYPTO_BASE})
 zorkcoin_target_common(bitcoin_crypto_base)
@@ -104,16 +106,16 @@ zorkcoin_target_common(bitcoin_common)
 
 set(UTIL_SRC ${LIBBITCOIN_UTIL_SOURCES})
 add_library(bitcoin_util STATIC ${UTIL_SRC}
-  "${CMAKE_CURRENT_BINARY_DIR}/obj/build.h"
+  ${CMAKE_CURRENT_BINARY_DIR}/obj/build.h
 )
 zorkcoin_target_common(bitcoin_util)
-target_include_directories(bitcoin_util PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/obj")
+target_include_directories(bitcoin_util PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/obj)
 add_dependencies(bitcoin_util gen_build_header)
 if(NOT WIN32)
-  target_sources(bitcoin_util PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/util/url.cpp")
+  target_sources(bitcoin_util PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/util/url.cpp)
 endif()
 if(ENABLE_GLIBC_BACK_COMPAT)
-  target_sources(bitcoin_util PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat/glibc_compat.cpp")
+  target_sources(bitcoin_util PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/compat/glibc_compat.cpp)
 endif()
 
 add_library(bitcoin_cli STATIC ${LIBBITCOIN_CLI_SOURCES})
@@ -121,15 +123,15 @@ zorkcoin_target_common(bitcoin_cli)
 
 if(ENABLE_TESTS OR ENABLE_BENCH)
   add_library(test_util STATIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/blockfilter.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/logging.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/mining.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/net.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/setup_common.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/str.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/transaction_utils.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/validation.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/test/util/wallet.cpp"
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/blockfilter.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/logging.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/mining.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/net.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/setup_common.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/str.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/transaction_utils.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/validation.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/util/wallet.cpp
   )
   zorkcoin_target_common(test_util)
 endif()
@@ -137,7 +139,7 @@ endif()
 if(ENABLE_WALLET)
   set(WALLET_SRC ${LIBBITCOIN_WALLET_SOURCES})
   if(USE_SQLITE)
-    list(APPEND WALLET_SRC "${CMAKE_CURRENT_SOURCE_DIR}/wallet/sqlite.cpp")
+    list(APPEND WALLET_SRC ${CMAKE_CURRENT_SOURCE_DIR}/wallet/sqlite.cpp)
   endif()
   add_library(bitcoin_wallet STATIC ${WALLET_SRC})
   zorkcoin_target_common(bitcoin_wallet)
@@ -155,14 +157,14 @@ endif()
 
 set(SERVER_SRC ${LIBBITCOIN_SERVER_SOURCES})
 if(ENABLE_WALLET)
-  list(APPEND SERVER_SRC "${CMAKE_CURRENT_SOURCE_DIR}/wallet/init.cpp")
+  list(APPEND SERVER_SRC ${CMAKE_CURRENT_SOURCE_DIR}/wallet/init.cpp)
 else()
-  list(APPEND SERVER_SRC "${CMAKE_CURRENT_SOURCE_DIR}/dummywallet.cpp")
+  list(APPEND SERVER_SRC ${CMAKE_CURRENT_SOURCE_DIR}/dummywallet.cpp)
 endif()
 add_library(bitcoin_server STATIC ${SERVER_SRC})
 zorkcoin_target_common(bitcoin_server)
 
-# GNU ld: static libbitcoin_* have circular refs (init↔wallet, server↔zmq/libmw).
+# GNU ld: static libbitcoin_* have circular refs (init<->wallet, server<->zmq/libmw).
 if(NOT WIN32 AND NOT APPLE)
   set(ZORKCOIN_LINKER_GROUP_START -Wl,--start-group)
   set(ZORKCOIN_LINKER_GROUP_END -Wl,--end-group)
@@ -357,7 +359,7 @@ if(ENABLE_WALLET AND ENABLE_UTIL_WALLET AND NOT ENABLE_FUZZ)
 endif()
 
 if(NOT ENABLE_FUZZ)
-  add_executable(genesis_mineinfo "${CMAKE_SOURCE_DIR}/contrib/genesis/genesis_mineinfo.cpp")
+  add_executable(genesis_mineinfo ${CMAKE_SOURCE_DIR}/contrib/genesis/genesis_mineinfo.cpp)
   zorkcoin_target_common(genesis_mineinfo)
   target_link_libraries(genesis_mineinfo PRIVATE
     bitcoin_common bitcoin_util bitcoin_consensus ${BITCOIN_CRYPTO_LIBS}
@@ -385,8 +387,8 @@ if(WITH_LIBS AND NOT ENABLE_FUZZ)
   zorkcoin_target_common(bitcoinconsensus)
   target_compile_definitions(bitcoinconsensus PRIVATE BUILD_BITCOIN_INTERNAL)
   target_include_directories(bitcoinconsensus PRIVATE
-    "${CMAKE_CURRENT_BINARY_DIR}/obj"
-    "${CMAKE_SOURCE_DIR}/src/secp256k1-zkp/include"
+    ${CMAKE_CURRENT_BINARY_DIR}/obj
+    ${CMAKE_SOURCE_DIR}/src/secp256k1-zkp/include
   )
   target_link_libraries(bitcoinconsensus PRIVATE secp256k1 OpenSSL::Crypto fmt::fmt bitcoin_libmw)
   install(TARGETS bitcoinconsensus LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})

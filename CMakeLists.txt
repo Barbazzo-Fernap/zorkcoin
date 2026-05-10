@@ -5,7 +5,7 @@
 # Ubuntu 20.04 LTS Focal, https://wiki.ubuntu.com/Releases:
 #  - CMake 3.16.3, https://packages.ubuntu.com/focal/cmake
 #
-# Ubuntu 22.04 LTS Jammy Jellyfish, EOSS in June 2027:
+# Ubuntu 22.04 LTS Jammy Jellyfish, https://wiki.ubuntu.com/Releases, EOSS in June 2027:
 #  - CMake 3.22.1, https://packages.ubuntu.com/jammy/cmake
 cmake_minimum_required(VERSION 3.16)
 
@@ -26,7 +26,7 @@ project(ZorkNetworkNode
 )
 
 #=============================
-# Project / package metadata
+# Project / Package metadata
 #=============================
 # clientversion.h / bitcoin-config.h (mirrors define() lines in configure.ac)
 set(CLIENT_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
@@ -38,7 +38,7 @@ set(CLIENT_VERSION_IS_RELEASE 1)
 #=============================
 # CMake module path and includes
 #=============================
-list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
 include(GNUInstallDirs)
 include(FeatureSummary)
@@ -46,7 +46,7 @@ enable_testing()
 include(Options)
 
 #=============================
-# C++ language standard
+# Language setup
 #=============================
 if(ENABLE_CXX17 OR ENABLE_FUZZ)
   set(CMAKE_CXX_STANDARD 17)
@@ -62,8 +62,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # CMake Release/MinSizeRel/RelWithDebInfo default to -DNDEBUG; Autotools does not.
 # compat/assumptions.h and util/check.h require assertions at runtime.
 foreach(_v
-    CMAKE_C_FLAGS_RELEASE CMAKE_C_FLAGS_RELWITHDEBINFO CMAKE_C_FLAGS_MINSIZEREL
-    CMAKE_CXX_FLAGS_RELEASE CMAKE_CXX_FLAGS_RELWITHDEBINFO CMAKE_CXX_FLAGS_MINSIZEREL)
+  CMAKE_C_FLAGS_RELEASE
+  CMAKE_C_FLAGS_RELWITHDEBINFO
+  CMAKE_C_FLAGS_MINSIZEREL
+  CMAKE_CXX_FLAGS_RELEASE
+  CMAKE_CXX_FLAGS_RELWITHDEBINFO
+  CMAKE_CXX_FLAGS_MINSIZEREL
+)
   if(DEFINED ${_v})
     string(REGEX REPLACE "(^|[ ])-DNDEBUG($|[ ])" "\\1" ${_v} "${${_v}}")
     string(STRIP "${${_v}}" ${_v})
@@ -86,7 +91,7 @@ include(Dependencies)
 #=============================
 # Output directories
 #=============================
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/src")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src)
 
 #=============================
 # Bundled third-party libraries
@@ -109,17 +114,17 @@ add_subdirectory(src/leveldb EXCLUDE_FROM_ALL)
 # secp256k1-zkp (ExternalProject)
 #=============================
 include(ExternalProject)
-set(SECP_INSTALL_DIR "${CMAKE_BINARY_DIR}/secp256k1-install")
+set(SECP_INSTALL_DIR ${CMAKE_BINARY_DIR}/secp256k1-install)
 ExternalProject_Add(secp256k1_zkp_ext
-  SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/secp256k1-zkp"
-  BINARY_DIR "${CMAKE_BINARY_DIR}/third_party/secp256k1-build"
-  INSTALL_DIR "${SECP_INSTALL_DIR}"
-  BUILD_BYPRODUCTS "${SECP_INSTALL_DIR}/lib/libsecp256k1.a"
+  SOURCE_DIR ${CMAKE_SOURCE_DIR}/src/secp256k1-zkp
+  BINARY_DIR ${CMAKE_BINARY_DIR}/third_party/secp256k1-build
+  INSTALL_DIR ${SECP_INSTALL_DIR}
+  BUILD_BYPRODUCTS ${SECP_INSTALL_DIR}/lib/libsecp256k1.a
   DOWNLOAD_COMMAND ""
   UPDATE_COMMAND ""
   # Out-of-tree configure; distclean source if a prior in-tree autotools run left config.status.
   CONFIGURE_COMMAND
-    bash "${CMAKE_SOURCE_DIR}/cmake/secp256k1_configure.sh"
+    bash ${CMAKE_SOURCE_DIR}/cmake/secp256k1_configure.sh
     <BINARY_DIR> <SOURCE_DIR> <INSTALL_DIR>
     --disable-shared
     --with-pic
@@ -144,19 +149,19 @@ ExternalProject_Add(secp256k1_zkp_ext
 add_library(secp256k1 STATIC IMPORTED GLOBAL)
 add_dependencies(secp256k1 secp256k1_zkp_ext)
 set_target_properties(secp256k1 PROPERTIES
-  IMPORTED_LOCATION "${SECP_INSTALL_DIR}/lib/libsecp256k1.a"
-  INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/secp256k1-zkp/include"
+  IMPORTED_LOCATION ${SECP_INSTALL_DIR}/lib/libsecp256k1.a
+  INTERFACE_INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/src/secp256k1-zkp/include
 )
 
 if(EMBEDDED_UNIVALUE)
   add_library(univalue STATIC
-    "${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue.cpp"
-    "${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue_get.cpp"
-    "${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue_read.cpp"
-    "${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue_write.cpp"
+    ${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue.cpp
+    ${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue_get.cpp
+    ${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue_read.cpp
+    ${CMAKE_SOURCE_DIR}/src/univalue/lib/univalue_write.cpp
   )
   target_include_directories(univalue PUBLIC
-    "${CMAKE_SOURCE_DIR}/src/univalue/include"
+    ${CMAKE_SOURCE_DIR}/src/univalue/include
   )
 endif()
 
@@ -171,9 +176,8 @@ add_subdirectory(src)
 # CMake Tools / VS Code: the generator's built-in target is usually named `clean`, but it is often
 # omitted from the "CMake: Build Target" picker. This alias is a normal custom target so you can
 # pick **ide-clean** from the target list (same effect as palette **CMake: Clean**).
-add_custom_target(
-  ide-clean
-  COMMAND ${CMAKE_COMMAND} --build "${CMAKE_BINARY_DIR}" --target clean
+add_custom_target(ide-clean
+  COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target clean
   COMMENT "Generator clean (objects/libraries/binaries for this build directory)"
   USES_TERMINAL
 )

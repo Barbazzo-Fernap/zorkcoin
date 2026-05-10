@@ -2,9 +2,6 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-#=============================
-# Introspection modules
-#=============================
 include(CheckIncludeFile)
 include(CheckSymbolExists)
 include(CheckCXXSourceCompiles)
@@ -22,7 +19,7 @@ else()
 endif()
 
 #=============================
-# Package metadata
+# Package metadata (bitcoin-config.h.in)
 #=============================
 # Version / package strings (CLIENT_VERSION_* set in top-level CMakeLists.txt)
 set(COPYRIGHT_YEAR 2026)
@@ -30,8 +27,8 @@ set(COPYRIGHT_HOLDERS "The %s developers")
 set(COPYRIGHT_HOLDERS_SUBSTITUTION "Zork Network Node")
 set(COPYRIGHT_HOLDERS_FINAL "The Zork Network Node developers")
 
-set(PACKAGE_NAME "${PROJECT_NAME}")
-set(PACKAGE_VERSION "${PROJECT_VERSION}")
+set(PACKAGE_NAME ${PROJECT_NAME})
+set(PACKAGE_VERSION ${PROJECT_VERSION})
 set(PACKAGE_STRING "${PROJECT_NAME} ${PROJECT_VERSION}")
 set(PACKAGE_BUGREPORT "https://github.com/ZorkNetwork/zorkcoin/issues")
 set(PACKAGE_URL "https://zork.network/")
@@ -89,7 +86,20 @@ check_symbol_exists(getifaddrs "ifaddrs.h" HAVE_DECL_GETIFADDRS)
 check_symbol_exists(freeifaddrs "ifaddrs.h" HAVE_DECL_FREEIFADDRS)
 
 if(HAVE_ENDIAN_H OR HAVE_SYS_ENDIAN_H)
-  foreach(sym IN ITEMS le16toh le32toh le64toh htole16 htole32 htole64 be16toh be32toh be64toh htobe16 htobe32 htobe64)
+  foreach(sym IN ITEMS
+    le16toh
+    le32toh
+    le64toh
+    htole16
+    htole32
+    htole64
+    be16toh
+    be32toh
+    be64toh
+    htobe16
+    htobe32
+    htobe64
+  )
     string(TOUPPER "${sym}" usym)
     check_symbol_exists(${sym} "endian.h;stdint.h;sys/types.h" HAVE_DECL_${usym})
     if(NOT DEFINED HAVE_DECL_${usym})
@@ -97,7 +107,20 @@ if(HAVE_ENDIAN_H OR HAVE_SYS_ENDIAN_H)
     endif()
   endforeach()
 else()
-  foreach(usym IN ITEMS HAVE_DECL_LE16TOH HAVE_DECL_LE32TOH HAVE_DECL_LE64TOH HAVE_DECL_HTOLE16 HAVE_DECL_HTOLE32 HAVE_DECL_HTOLE64 HAVE_DECL_BE16TOH HAVE_DECL_BE32TOH HAVE_DECL_BE64TOH HAVE_DECL_HTOBE16 HAVE_DECL_HTOBE32 HAVE_DECL_HTOBE64)
+  foreach(usym IN ITEMS
+    HAVE_DECL_LE16TOH
+    HAVE_DECL_LE32TOH
+    HAVE_DECL_LE64TOH
+    HAVE_DECL_HTOLE16
+    HAVE_DECL_HTOLE32
+    HAVE_DECL_HTOLE64
+    HAVE_DECL_BE16TOH
+    HAVE_DECL_BE32TOH
+    HAVE_DECL_BE64TOH
+    HAVE_DECL_HTOBE16
+    HAVE_DECL_HTOBE32
+    HAVE_DECL_HTOBE64
+  )
     set(${usym} 0)
   endforeach()
 endif()
@@ -130,7 +153,8 @@ check_cxx_source_compiles("
 #define _POSIX_C_SOURCE 200112L
 #endif
 int main(){ int f = posix_fallocate(0, 0, 0); return 0; }
-" HAVE_POSIX_FALLOCATE)
+" HAVE_POSIX_FALLOCATE
+)
 
 check_cxx_source_compiles("#include <unistd.h>\nint main(){ fdatasync(0); return 0; }" HAVE_FDATASYNC)
 check_cxx_source_compiles("#include <fcntl.h>\nint main(){ fcntl(0, F_FULLFSYNC, 0); return 0; }" HAVE_FULLFSYNC)
@@ -149,7 +173,8 @@ check_cxx_source_compiles("
 #include <sys/syscall.h>
 #include <linux/random.h>
 int main(){ syscall(SYS_getrandom, nullptr, 32, 0); return 0; }
-" HAVE_SYS_GETRANDOM)
+" HAVE_SYS_GETRANDOM
+)
 
 check_cxx_source_compiles("#include <unistd.h>\nint main(){ getentropy(nullptr, 32); return 0; }" HAVE_GETENTROPY)
 
@@ -157,7 +182,8 @@ check_cxx_source_compiles("
 #include <unistd.h>
 #include <sys/random.h>
 int main(){ getentropy(nullptr, 32); return 0; }
-" HAVE_GETENTROPY_RAND)
+" HAVE_GETENTROPY_RAND
+)
 
 #=============================
 # Threads
@@ -202,7 +228,8 @@ set(HAVE_FUNC_ATTRIBUTE_DLLIMPORT 0)
 check_cxx_source_compiles("
 int foo_def(void) __attribute__((visibility(\"default\")));
 int main(){ return 0; }
-" HAVE_VISIBILITY_ATTRIBUTE)
+" HAVE_VISIBILITY_ATTRIBUTE
+)
 
 # thread_local (simplified: disable on mingw/freebsd like autotools)
 set(HAVE_THREAD_LOCAL 0)
@@ -212,13 +239,30 @@ if(ENABLE_THREADLOCAL AND NOT WIN32)
 static thread_local int foo = 0;
 static void run_thread() { foo++; }
 int main(){ for(int i=0;i<10;i++) std::thread(run_thread).detach(); return foo; }
-" HAVE_THREAD_LOCAL)
+" HAVE_THREAD_LOCAL
+)
 endif()
 
 #=============================
 # Platform defaults (Windows, miniupnpc, sysctl)
 #=============================
-foreach(w IN ITEMS ADVAPI32 COMCTL32 COMDLG32 GDI32 IPHLPAPI KERNEL32 OLE32 OLEAUT32 SHELL32 SHLWAPI SSP USER32 UUID WINMM WS2_32)
+foreach(w IN ITEMS
+  ADVAPI32
+  COMCTL32
+  COMDLG32
+  GDI32
+  IPHLPAPI
+  KERNEL32
+  OLE32
+  OLEAUT32
+  SHELL32
+  SHLWAPI
+  SSP
+  USER32
+  UUID
+  WINMM
+  WS2_32
+)
   set(HAVE_LIB${w} 0)
 endforeach()
 
@@ -228,7 +272,7 @@ set(HAVE_MINIUPNPC_MINIUPNPC_H 0)
 set(HAVE_MINIUPNPC_UPNPCOMMANDS_H 0)
 set(HAVE_MINIUPNPC_UPNPERRORS_H 0)
 
-# sysctl etc. — default 0 on Linux
+# sysctl etc. - default 0 on Linux
 set(HAVE_SYSCTL 0)
 set(HAVE_SYSCTL_ARND 0)
 
@@ -311,7 +355,8 @@ check_cxx_source_compiles("
 #include <atomic>
 #include <cstdint>
 int main(){ std::atomic<int64_t> a{}; int64_t v=5; return (int)a.fetch_add(v); }
-" ATOMIC_NO_LIB)
+" ATOMIC_NO_LIB
+)
 if(NOT ATOMIC_NO_LIB)
   set(ZORKCOIN_ATOMIC_LIB atomic)
 endif()

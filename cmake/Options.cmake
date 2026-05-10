@@ -3,24 +3,22 @@
 # file COPYING or https://opensource.org/license/mit.
 
 # Mirror ./configure defaults (see configure.ac). Names are CMake cache variables.
+
+#=============================
+# Configurable options
+#=============================
 # When adding a new option(), end the help string with a full stop for consistency.
 
-#=============================
-# Language and libraries
-#=============================
 option(ENABLE_CXX17 "Build with C++17 (default off; on for fuzz in autotools)." OFF)
 option(ENABLE_WALLET "Build wallet." ON)
-set(WITH_SQLITE "AUTO" CACHE STRING "yes|no|auto — sqlite wallet (default AUTO).")
+set(WITH_SQLITE "AUTO" CACHE STRING "yes|no|auto - sqlite wallet (default AUTO).")
 set_property(CACHE WITH_SQLITE PROPERTY STRINGS AUTO yes no)
 
-set(WITH_MINIUPNPC "AUTO" CACHE STRING "yes|no|auto — UPnP support.")
+set(WITH_MINIUPNPC "AUTO" CACHE STRING "yes|no|auto - UPnP support.")
 set_property(CACHE WITH_MINIUPNPC PROPERTY STRINGS AUTO yes no)
 
 option(ENABLE_UPNP_DEFAULT "UPnP enabled by default at runtime." OFF)
 
-#=============================
-# Tests and benchmarks
-#=============================
 option(ENABLE_TESTS "Build unit tests." ON)
 option(ENABLE_GUI_TESTS "Build Qt unit tests." ON)
 option(ENABLE_BENCH "Build benchmarks." ON)
@@ -28,17 +26,11 @@ option(ENABLE_EXTENDED_FUNCTIONAL_TESTS "Pass --extended to functional tests (lc
 option(ENABLE_ASERT_REGTEST "ASERT regtest chainparams." OFF)
 option(ENABLE_FUZZ "Fuzz targets only (disables normal binaries)." OFF)
 
-#=============================
-# GUI
-#=============================
-set(WITH_GUI "AUTO" CACHE STRING "no|qt5|auto — Qt GUI.")
+set(WITH_GUI "AUTO" CACHE STRING "no|qt5|auto - Qt GUI.")
 set_property(CACHE WITH_GUI PROPERTY STRINGS AUTO no qt5 yes)
 
 set(WITH_QRENCODE "AUTO" CACHE STRING "QR in Qt (yes|no|auto).")
 
-#=============================
-# Toolchain and diagnostics
-#=============================
 option(ENABLE_HARDENING "Stack protector, relro, PIE, etc." ON)
 option(ENABLE_REDUCE_EXPORTS "Reduce exported symbols." OFF)
 option(ENABLE_CCACHE "Prefix CC/CXX with ccache if found." ON)
@@ -61,9 +53,6 @@ option(ENABLE_MULTIPROCESS "zorkcoin-node / zorkcoin-gui (experimental)." OFF)
 option(ENABLE_SSE2 "SSE2 in scrypt." OFF)
 option(ENABLE_MAN "Install man pages." ON)
 
-#=============================
-# Targets (utilities, daemon, consensus library)
-#=============================
 option(WITH_UTILS "Build utility programs umbrella." ON)
 option(ENABLE_UTIL_CLI "Build zorkcoin-cli." ON)
 option(ENABLE_UTIL_TX "Build zorkcoin-tx." ON)
@@ -77,9 +66,6 @@ option(WITH_BOOST_PROCESS "Find and use Boost.Process." OFF)
 set(BDB_CFLAGS "" CACHE STRING "Override Berkeley DB CFLAGS (like autoconf AC_ARG_VAR).")
 set(BDB_LIBS "" CACHE STRING "Override Berkeley DB LIBS.")
 
-#=============================
-# Derived options (fuzz mode)
-#=============================
 # Fuzz mode disables normal targets (configure.ac).
 if(ENABLE_FUZZ)
   set(ENABLE_WALLET OFF CACHE BOOL "" FORCE)

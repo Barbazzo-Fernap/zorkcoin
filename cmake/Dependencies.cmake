@@ -127,10 +127,10 @@ endif()
 #=============================
 # Generated headers and config files
 #=============================
-file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/src/config")
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/src/config)
 configure_file(
-  "${PROJECT_SOURCE_DIR}/cmake/bitcoin-config.h.cmake.in"
-  "${CMAKE_BINARY_DIR}/src/config/bitcoin-config.h"
+  ${PROJECT_SOURCE_DIR}/cmake/bitcoin-config.h.cmake.in
+  ${CMAKE_BINARY_DIR}/src/config/bitcoin-config.h
   @ONLY
 )
 
@@ -171,7 +171,7 @@ else()
 endif()
 
 configure_file(
-  "${PROJECT_SOURCE_DIR}/test/config.ini.cmake.in"
-  "${CMAKE_BINARY_DIR}/test/config.ini"
+  ${PROJECT_SOURCE_DIR}/test/config.ini.cmake.in
+  ${CMAKE_BINARY_DIR}/test/config.ini
   @ONLY
 )

@@ -2,30 +2,30 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-include("${CMAKE_SOURCE_DIR}/src/cmake/bench_sources.cmake")
+include(${CMAKE_SOURCE_DIR}/src/cmake/bench_sources.cmake)
 
-set(_gen_py "${CMAKE_SOURCE_DIR}/cmake/json_raw_header.py")
-set(_raw "${CMAKE_SOURCE_DIR}/src/bench/data/block413567.raw")
-set(_raw_out "${CMAKE_CURRENT_BINARY_DIR}/bench/data/block413567.raw.h")
+set(_gen_py ${CMAKE_SOURCE_DIR}/cmake/json_raw_header.py)
+set(_raw ${CMAKE_SOURCE_DIR}/src/bench/data/block413567.raw)
+set(_raw_out ${CMAKE_CURRENT_BINARY_DIR}/bench/data/block413567.raw.h)
 add_custom_command(
-  OUTPUT "${_raw_out}"
-  COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/bench/data"
-  COMMAND Python3::Interpreter "${_gen_py}" "${_raw}" "${_raw_out}"
-  DEPENDS "${_raw}" "${_gen_py}"
+  OUTPUT ${_raw_out}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/bench/data
+  COMMAND Python3::Interpreter ${_gen_py} ${_raw} ${_raw_out}
+  DEPENDS ${_raw} ${_gen_py}
 )
 
 set(_bench_src ${BENCH_ZORKCOIN_SOURCES})
 if(ENABLE_WALLET)
   list(APPEND _bench_src
-    "${CMAKE_SOURCE_DIR}/src/bench/coin_selection.cpp"
-    "${CMAKE_SOURCE_DIR}/src/bench/wallet_balance.cpp"
+    ${CMAKE_SOURCE_DIR}/src/bench/coin_selection.cpp
+    ${CMAKE_SOURCE_DIR}/src/bench/wallet_balance.cpp
   )
 endif()
 
-add_executable(bench_zorkcoin ${_bench_src} "${_raw_out}")
+add_executable(bench_zorkcoin ${_bench_src} ${_raw_out})
 target_include_directories(bench_zorkcoin PRIVATE
   ${ZORKCOIN_COMMON_INCLUDES}
-  "${CMAKE_CURRENT_BINARY_DIR}/bench"
+  ${CMAKE_CURRENT_BINARY_DIR}/bench
 )
 # Link order matches src/Makefile.bench.include bench_bench_zorkcoin_LDADD; test_util must stay inside --start-group.
 target_link_libraries(bench_zorkcoin PRIVATE ${ZORKCOIN_LINKER_GROUP_START})
@@ -81,4 +81,6 @@ endif()
 if(HAVE_MINIUPNPC)
   target_link_libraries(bench_zorkcoin PRIVATE PkgConfig::miniupnpc)
 endif()
-set_target_properties(bench_zorkcoin PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/src/bench")
+set_target_properties(bench_zorkcoin PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/bench
+)
