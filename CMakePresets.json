@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 16, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "base-ninja",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja"
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "displayName": "Release (full — daemon, utils, tests, bench)",
+      "description": "Default-friendly for VS Code CMake Tools; uses Unix Makefiles (no Ninja required).",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_TESTS": "ON",
+        "ENABLE_BENCH": "ON"
+      }
+    },
+    {
+      "name": "release-ninja",
+      "inherits": "base-ninja",
+      "displayName": "Release + Ninja (faster rebuilds)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_TESTS": "ON",
+        "ENABLE_BENCH": "ON"
+      }
+    },
+    {
+      "name": "release-daemon",
+      "inherits": "base",
+      "displayName": "Release — daemon only (no tests/bench)",
+      "description": "Faster configure/build when you only need zorkcoind and dependencies.",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_TESTS": "OFF",
+        "ENABLE_BENCH": "OFF"
+      }
+    },
+    {
+      "name": "debug",
+      "inherits": "base",
+      "displayName": "Debug (full)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_DEBUG": "ON",
+        "ENABLE_TESTS": "ON",
+        "ENABLE_BENCH": "ON"
+      }
+    },
+    {
+      "name": "ci-smoke",
+      "inherits": "base",
+      "displayName": "CI smoke (Release, tests+bench, no fuzz)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_TESTS": "ON",
+        "ENABLE_BENCH": "ON",
+        "ENABLE_FUZZ": "OFF"
+      }
+    },
+    {
+      "name": "no-wallet",
+      "inherits": "base",
+      "displayName": "No wallet",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_WALLET": "OFF",
+        "ENABLE_TESTS": "ON"
+      }
+    },
+    {
+      "name": "fuzz",
+      "inherits": "base",
+      "displayName": "Fuzz targets only",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ENABLE_FUZZ": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release", "displayName": "All targets" },
+    { "name": "release-zorkcoind", "configurePreset": "release", "displayName": "zorkcoind only", "targets": ["zorkcoind"] },
+    { "name": "release-utils", "configurePreset": "release", "displayName": "CLI + TX + wallet tool", "targets": ["zorkcoin-cli", "zorkcoin-tx", "zorkcoin-wallet"] },
+    { "name": "release-tests", "configurePreset": "release", "displayName": "Unit test binary", "targets": ["test_zorkcoin"] },
+    { "name": "release-bench", "configurePreset": "release", "displayName": "Benchmarks", "targets": ["bench_zorkcoin"] },
+    { "name": "release-ninja", "configurePreset": "release-ninja", "displayName": "All targets (Ninja preset)" },
+    { "name": "release-daemon", "configurePreset": "release-daemon", "displayName": "zorkcoind (daemon preset)" },
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "ci-smoke", "configurePreset": "ci-smoke" },
+    { "name": "no-wallet", "configurePreset": "no-wallet" },
+    { "name": "fuzz", "configurePreset": "fuzz" }
+  ],
+  "testPresets": [
+    {
+      "name": "release",
+      "displayName": "CTest (Release)",
+      "configurePreset": "release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "debug",
+      "displayName": "CTest (Debug)",
+      "configurePreset": "debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "no-wallet",
+      "displayName": "CTest (no wallet)",
+      "configurePreset": "no-wallet",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

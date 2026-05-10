@@ -34,9 +34,17 @@ test_big_endian(LEVELDB_IS_BIG_ENDIAN)
 include(CheckIncludeFile)
 check_include_file("unistd.h" HAVE_UNISTD_H)
 
+# When used from Zorkcoin CMake, link the in-tree crc32c target instead of -lcrc32c.
+option(LEVELDB_BUNDLED_CRC32C "Link LevelDB against the crc32c CMake target from the parent project" OFF)
+
 include(CheckLibraryExists)
-check_library_exists(crc32c crc32c_value "" HAVE_CRC32C)
-check_library_exists(snappy snappy_compress "" HAVE_SNAPPY)
+if(LEVELDB_BUNDLED_CRC32C)
+  set(HAVE_CRC32C ON)
+  set(HAVE_SNAPPY OFF)
+else()
+  check_library_exists(crc32c crc32c_value "" HAVE_CRC32C)
+  check_library_exists(snappy snappy_compress "" HAVE_SNAPPY)
+endif()
 check_library_exists(tcmalloc malloc "" HAVE_TCMALLOC)
 
 include(CheckCXXSymbolExists)
@@ -64,13 +72,8 @@ else(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wstrict-prototypes")
   endif(NOT CMAKE_C_FLAGS MATCHES "-Wstrict-prototypes")
 
-  # Disable C++ exceptions.
-  string(REGEX REPLACE "-fexceptions" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-exceptions")
-
-  # Disable RTTI.
-  string(REGEX REPLACE "-frtti" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-rtti")
+  # Exceptions/RTTI: apply per-target only (global -fno-rtti breaks host code that
+  # subclasses leveldb::Logger, e.g. CBitcoinLevelDBLogger in dbwrapper.cpp).
 endif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 
 # Test whether -Wthread-safety is available. See
@@ -260,24 +263,34 @@ if(HAVE_CLANG_THREAD_SAFETY)
       -Werror -Wthread-safety)
 endif(HAVE_CLANG_THREAD_SAFETY)
 
-if(HAVE_CRC32C)
-  target_link_libraries(leveldb crc32c)
-endif(HAVE_CRC32C)
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  # Keep RTTI: Zorkcoin subclasses leveldb::Logger (CBitcoinLevelDBLogger).
+  target_compile_options(leveldb PRIVATE -fno-exceptions)
+endif()
+
+if(LEVELDB_BUNDLED_CRC32C)
+  target_link_libraries(leveldb PRIVATE crc32c)
+elseif(HAVE_CRC32C)
+  target_link_libraries(leveldb PRIVATE crc32c)
+endif()
 if(HAVE_SNAPPY)
-  target_link_libraries(leveldb snappy)
+  target_link_libraries(leveldb PRIVATE snappy)
 endif(HAVE_SNAPPY)
 if(HAVE_TCMALLOC)
-  target_link_libraries(leveldb tcmalloc)
+  target_link_libraries(leveldb PRIVATE tcmalloc)
 endif(HAVE_TCMALLOC)
 
 # Needed by port_stdcxx.h
 find_package(Threads REQUIRED)
-target_link_libraries(leveldb Threads::Threads)
+target_link_libraries(leveldb PRIVATE Threads::Threads)
 
 add_executable(leveldbutil
   "db/leveldbutil.cc"
 )
 target_link_libraries(leveldbutil leveldb)
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  target_compile_options(leveldbutil PRIVATE -fno-exceptions)
+endif()
 
 if(LEVELDB_BUILD_TESTS)
   enable_testing()

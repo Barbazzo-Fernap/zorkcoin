@@ -1,0 +1,16 @@
+{
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/depends/**": true
+  },
+  "cmake.useCMakePresets": "always",
+  "cmake.configurePreset": "release",
+  "cmake.buildPreset": "release",
+  "cmake.testPreset": "release",
+  "cmake.sourceDirectory": "${workspaceFolder}",
+  "cmake.configureOnOpen": false,
+  "cmake.parallelJobs": 0,
+  "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
+  "cmake.ctest.allowParallelJobs": true,
+  "cmake.ctest.testExplorerIntegrationEnabled": true
+}

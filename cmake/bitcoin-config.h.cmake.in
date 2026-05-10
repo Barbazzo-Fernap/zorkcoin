@@ -1,0 +1,436 @@
+/* Generated template for CMake configure_file — keep in sync with src/config/bitcoin-config.h.in */
+#ifndef BITCOIN_CONFIG_H
+#define BITCOIN_CONFIG_H
+/* src/config/bitcoin-config.h.in.  Generated from configure.ac by autoheader.  */
+
+
+
+/* Define if building universal (internal helper macro) */
+#cmakedefine01 AC_APPLE_UNIVERSAL_BUILD
+
+/* Define this symbol if type char equals int8_t (omit macro entirely when false — matches configure.ac + serialize.h #ifndef) */
+#if @CHAR_EQUALS_INT8@
+#define CHAR_EQUALS_INT8 1
+#endif
+
+/* Version Build */
+#define CLIENT_VERSION_BUILD @CLIENT_VERSION_BUILD@
+
+/* Version is release */
+#define CLIENT_VERSION_IS_RELEASE @CLIENT_VERSION_IS_RELEASE@
+
+/* Major version */
+#define CLIENT_VERSION_MAJOR @CLIENT_VERSION_MAJOR@
+
+/* Minor version */
+#define CLIENT_VERSION_MINOR @CLIENT_VERSION_MINOR@
+
+/* Build revision */
+#define CLIENT_VERSION_REVISION @CLIENT_VERSION_REVISION@
+
+/* Copyright holder(s) before %s replacement */
+#define COPYRIGHT_HOLDERS "@COPYRIGHT_HOLDERS@"
+
+/* Copyright holder(s) */
+#define COPYRIGHT_HOLDERS_FINAL "@COPYRIGHT_HOLDERS_FINAL@"
+
+/* Replacement for %s in copyright holders string */
+#define COPYRIGHT_HOLDERS_SUBSTITUTION "@COPYRIGHT_HOLDERS_SUBSTITUTION@"
+
+/* Copyright year */
+#define COPYRIGHT_YEAR @COPYRIGHT_YEAR@
+
+/* Regtest ASERT retargeting for extended tests */
+#cmakedefine01 ENABLE_ASERT_REGTEST
+
+/* Define this symbol to build code that uses AVX2 intrinsics */
+#cmakedefine01 ENABLE_AVX2
+
+/* Define this symbol to build code that uses SHA-NI intrinsics */
+#cmakedefine01 ENABLE_SHANI
+
+/* Define this symbol to build code that uses SSE4.1 intrinsics */
+#cmakedefine01 ENABLE_SSE41
+
+/* Define to 1 to enable wallet functions */
+@ENABLE_WALLET_LINE@
+
+/* Define to 1 to enable ZMQ functions */
+#define ENABLE_ZMQ @ENABLE_ZMQ_VALUE@
+
+/* define if the Boost library is available */
+#cmakedefine01 HAVE_BOOST
+
+/* define if the Boost::Filesystem library is available */
+#cmakedefine01 HAVE_BOOST_FILESYSTEM
+
+/* define if the Boost::Process library is available */
+#cmakedefine01 HAVE_BOOST_PROCESS
+
+/* define if the Boost::System library is available */
+#cmakedefine01 HAVE_BOOST_SYSTEM
+
+/* define if the Boost::Thread library is available */
+#cmakedefine01 HAVE_BOOST_THREAD
+
+/* define if the Boost::Unit_Test_Framework library is available */
+#cmakedefine01 HAVE_BOOST_UNIT_TEST_FRAMEWORK
+
+/* Define this symbol if you have __builtin_clzl */
+#cmakedefine01 HAVE_BUILTIN_CLZL
+
+/* Define this symbol if you have __builtin_clzll */
+#cmakedefine01 HAVE_BUILTIN_CLZLL
+
+/* Define to 1 if you have the <byteswap.h> header file. */
+#cmakedefine01 HAVE_BYTESWAP_H
+
+/* Define this symbol if the consensus lib has been built */
+#cmakedefine01 HAVE_CONSENSUS_LIB
+
+/* define if the compiler supports basic C++14 syntax */
+#cmakedefine01 HAVE_CXX14
+
+/* define if the compiler supports basic C++17 syntax */
+#cmakedefine01 HAVE_CXX17
+
+/* Define to 1 if you have the declaration of `be16toh', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_BE16TOH
+
+/* Define to 1 if you have the declaration of `be32toh', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_BE32TOH
+
+/* Define to 1 if you have the declaration of `be64toh', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_BE64TOH
+
+/* Define to 1 if you have the declaration of `bswap_16', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_BSWAP_16
+
+/* Define to 1 if you have the declaration of `bswap_32', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_BSWAP_32
+
+/* Define to 1 if you have the declaration of `bswap_64', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_BSWAP_64
+
+/* Define to 1 if you have the declaration of `daemon', and to 0 if you don't.
+   */
+#cmakedefine01 HAVE_DECL_DAEMON
+
+/* Define to 1 if you have the declaration of `freeifaddrs', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_FREEIFADDRS
+
+/* Define to 1 if you have the declaration of `getifaddrs', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_GETIFADDRS
+
+/* Define to 1 if you have the declaration of `htobe16', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_HTOBE16
+
+/* Define to 1 if you have the declaration of `htobe32', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_HTOBE32
+
+/* Define to 1 if you have the declaration of `htobe64', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_HTOBE64
+
+/* Define to 1 if you have the declaration of `htole16', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_HTOLE16
+
+/* Define to 1 if you have the declaration of `htole32', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_HTOLE32
+
+/* Define to 1 if you have the declaration of `htole64', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_HTOLE64
+
+/* Define to 1 if you have the declaration of `le16toh', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_LE16TOH
+
+/* Define to 1 if you have the declaration of `le32toh', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_LE32TOH
+
+/* Define to 1 if you have the declaration of `le64toh', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_LE64TOH
+
+/* Define to 1 if you have the declaration of `strerror_r', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_STRERROR_R
+
+/* Define to 1 if you have the declaration of `strnlen', and to 0 if you
+   don't. */
+#cmakedefine01 HAVE_DECL_STRNLEN
+
+/* Define to 1 if you have the <dlfcn.h> header file. */
+#cmakedefine01 HAVE_DLFCN_H
+
+/* Define to 1 if you have the <endian.h> header file. */
+#cmakedefine01 HAVE_ENDIAN_H
+
+/* Define to 1 if fdatasync is available. */
+#cmakedefine01 HAVE_FDATASYNC
+
+/* Define to 1 if the system has the `dllexport' function attribute */
+#cmakedefine01 HAVE_FUNC_ATTRIBUTE_DLLEXPORT
+
+/* Define to 1 if the system has the `dllimport' function attribute */
+#cmakedefine01 HAVE_FUNC_ATTRIBUTE_DLLIMPORT
+
+/* Define to 1 if the system has the `visibility' function attribute */
+#cmakedefine01 HAVE_FUNC_ATTRIBUTE_VISIBILITY
+
+/* Define this symbol if the BSD getentropy system call is available */
+#cmakedefine01 HAVE_GETENTROPY
+
+/* Define this symbol if the BSD getentropy system call is available with
+   sys/random.h */
+#cmakedefine01 HAVE_GETENTROPY_RAND
+
+/* Define this symbol if gmtime_r is available */
+#cmakedefine01 HAVE_GMTIME_R
+
+/* Define to 1 if you have the <inttypes.h> header file. */
+#cmakedefine01 HAVE_INTTYPES_H
+
+/* Define to 1 if you have the `advapi32' library (-ladvapi32). */
+#cmakedefine01 HAVE_LIBADVAPI32
+
+/* Define to 1 if you have the `comctl32' library (-lcomctl32). */
+#cmakedefine01 HAVE_LIBCOMCTL32
+
+/* Define to 1 if you have the `comdlg32' library (-lcomdlg32). */
+#cmakedefine01 HAVE_LIBCOMDLG32
+
+/* Define to 1 if you have the `gdi32' library (-lgdi32). */
+#cmakedefine01 HAVE_LIBGDI32
+
+/* Define to 1 if you have the `iphlpapi' library (-liphlpapi). */
+#cmakedefine01 HAVE_LIBIPHLPAPI
+
+/* Define to 1 if you have the `kernel32' library (-lkernel32). */
+#cmakedefine01 HAVE_LIBKERNEL32
+
+/* Define to 1 if you have the `ole32' library (-lole32). */
+#cmakedefine01 HAVE_LIBOLE32
+
+/* Define to 1 if you have the `oleaut32' library (-loleaut32). */
+#cmakedefine01 HAVE_LIBOLEAUT32
+
+/* Define to 1 if you have the `shell32' library (-lshell32). */
+#cmakedefine01 HAVE_LIBSHELL32
+
+/* Define to 1 if you have the `shlwapi' library (-lshlwapi). */
+#cmakedefine01 HAVE_LIBSHLWAPI
+
+/* Define to 1 if you have the `ssp' library (-lssp). */
+#cmakedefine01 HAVE_LIBSSP
+
+/* Define to 1 if you have the `user32' library (-luser32). */
+#cmakedefine01 HAVE_LIBUSER32
+
+/* Define to 1 if you have the `uuid' library (-luuid). */
+#cmakedefine01 HAVE_LIBUUID
+
+/* Define to 1 if you have the `winmm' library (-lwinmm). */
+#cmakedefine01 HAVE_LIBWINMM
+
+/* Define to 1 if you have the `ws2_32' library (-lws2_32). */
+#cmakedefine01 HAVE_LIBWS2_32
+
+/* Define this symbol if you have malloc_info */
+#cmakedefine01 HAVE_MALLOC_INFO
+
+/* Define this symbol if you have mallopt with M_ARENA_MAX */
+#cmakedefine01 HAVE_MALLOPT_ARENA_MAX
+
+/* Define to 1 if you have the <miniupnpc/miniupnpc.h> header file. */
+#cmakedefine01 HAVE_MINIUPNPC_MINIUPNPC_H
+
+/* Define to 1 if you have the <miniupnpc/miniwget.h> header file. */
+#cmakedefine01 HAVE_MINIUPNPC_MINIWGET_H
+
+/* Define to 1 if you have the <miniupnpc/upnpcommands.h> header file. */
+#cmakedefine01 HAVE_MINIUPNPC_UPNPCOMMANDS_H
+
+/* Define to 1 if you have the <miniupnpc/upnperrors.h> header file. */
+#cmakedefine01 HAVE_MINIUPNPC_UPNPERRORS_H
+
+/* Define this symbol if you have posix_fallocate */
+#cmakedefine01 HAVE_POSIX_FALLOCATE
+
+/* Define if you have POSIX threads libraries and header files. */
+#cmakedefine01 HAVE_PTHREAD
+
+/* Have PTHREAD_PRIO_INHERIT. */
+#cmakedefine01 HAVE_PTHREAD_PRIO_INHERIT
+
+/* Define to 1 if you have the <stdint.h> header file. */
+#cmakedefine01 HAVE_STDINT_H
+
+/* Define to 1 if you have the <stdio.h> header file. */
+#cmakedefine01 HAVE_STDIO_H
+
+/* Define to 1 if you have the <stdlib.h> header file. */
+#cmakedefine01 HAVE_STDLIB_H
+
+/* Define to 1 if std::system is available. */
+#cmakedefine01 HAVE_STD__SYSTEM
+
+/* Define if you have `strerror_r'. */
+#cmakedefine01 HAVE_STRERROR_R
+
+/* Define to 1 if you have the <strings.h> header file. */
+#cmakedefine01 HAVE_STRINGS_H
+
+/* Define to 1 if you have the <string.h> header file. */
+#cmakedefine01 HAVE_STRING_H
+
+/* Define this symbol if the BSD sysctl() is available */
+#cmakedefine01 HAVE_SYSCTL
+
+/* Define this symbol if the BSD sysctl(KERN_ARND) is available (omit when false — source uses #ifdef) */
+#if @HAVE_SYSCTL_ARND@
+#define HAVE_SYSCTL_ARND 1
+#endif
+
+/* std::system or ::wsystem */
+#define HAVE_SYSTEM (HAVE_STD__SYSTEM || HAVE_WSYSTEM)
+
+/* Define to 1 if you have the <sys/endian.h> header file. */
+#cmakedefine01 HAVE_SYS_ENDIAN_H
+
+/* Define this symbol if the Linux getrandom system call is available */
+#cmakedefine01 HAVE_SYS_GETRANDOM
+
+/* Define to 1 if you have the <sys/prctl.h> header file. */
+#cmakedefine01 HAVE_SYS_PRCTL_H
+
+/* Define to 1 if you have the <sys/resources.h> header file. */
+#cmakedefine01 HAVE_SYS_RESOURCES_H
+
+/* Define to 1 if you have the <sys/select.h> header file. */
+#cmakedefine01 HAVE_SYS_SELECT_H
+
+/* Define to 1 if you have the <sys/stat.h> header file. */
+#cmakedefine01 HAVE_SYS_STAT_H
+
+/* Define to 1 if you have the <sys/sysctl.h> header file. */
+#cmakedefine01 HAVE_SYS_SYSCTL_H
+
+/* Define to 1 if you have the <sys/types.h> header file. */
+#cmakedefine01 HAVE_SYS_TYPES_H
+
+/* Define to 1 if you have the <sys/vmmeter.h> header file. */
+#cmakedefine01 HAVE_SYS_VMMETER_H
+
+/* Define if thread_local is supported. (omit when false — source uses #ifdef) */
+#if @HAVE_THREAD_LOCAL@
+#define HAVE_THREAD_LOCAL 1
+#endif
+
+/* Define to 1 if you have the <unistd.h> header file. */
+#cmakedefine01 HAVE_UNISTD_H
+
+/* Define if the visibility attribute is supported. */
+#cmakedefine01 HAVE_VISIBILITY_ATTRIBUTE
+
+/* Define to 1 if you have the <vm/vm_param.h> header file. */
+#cmakedefine01 HAVE_VM_VM_PARAM_H
+
+/* Define to 1 if ::wsystem is available. */
+#cmakedefine01 HAVE_WSYSTEM
+
+/* Define to the sub-directory where libtool stores uninstalled libraries. */
+#define LT_OBJDIR "@LT_OBJDIR@"
+
+/* Define to the address where bug reports for this package should be sent. */
+#define PACKAGE_BUGREPORT "@PACKAGE_BUGREPORT@"
+
+/* Define to the full name of this package. */
+#define PACKAGE_NAME "@PACKAGE_NAME@"
+
+/* Define to the full name and version of this package. */
+#define PACKAGE_STRING "@PACKAGE_STRING@"
+
+/* Define to the one symbol short name of this package. */
+#define PACKAGE_TARNAME "@PACKAGE_TARNAME@"
+
+/* Define to the home page for this package. */
+#define PACKAGE_URL "@PACKAGE_URL@"
+
+/* Define to the version of this package. */
+#define PACKAGE_VERSION "@PACKAGE_VERSION@"
+
+/* Define to necessary symbol if this constant uses a non-standard name on
+   your system. */
+/* PTHREAD_CREATE_JOINABLE: omitted in CMake build; libc++ provides. */
+
+/* Define this symbol if the qt platform is android */
+#cmakedefine01 QT_QPA_PLATFORM_ANDROID
+
+/* Define this symbol if the qt platform is cocoa */
+#cmakedefine01 QT_QPA_PLATFORM_COCOA
+
+/* Define this symbol if the minimal qt platform exists */
+#cmakedefine01 QT_QPA_PLATFORM_MINIMAL
+
+/* Define this symbol if the qt platform is windows */
+#cmakedefine01 QT_QPA_PLATFORM_WINDOWS
+
+/* Define this symbol if the qt platform is xcb */
+#cmakedefine01 QT_QPA_PLATFORM_XCB
+
+/* Define this symbol if qt plugins are static */
+#cmakedefine01 QT_STATICPLUGIN
+
+/* Define to 1 if all of the C90 standard headers exist (not just the ones
+   required in a freestanding environment). This macro is provided for
+   backward compatibility; new code need not use it. */
+#cmakedefine01 STDC_HEADERS
+
+/* Define to 1 if strerror_r returns char *. */
+#cmakedefine01 STRERROR_R_CHAR_P
+
+/* Define this symbol to build in assembly routines */
+#cmakedefine01 USE_ASM
+
+/* Define if dbus support should be compiled in */
+#cmakedefine01 USE_DBUS
+
+/* Define if QR support should be compiled in */
+#cmakedefine01 USE_QRCODE
+
+/* Define if sqlite support should be compiled in */
+#cmakedefine01 USE_SQLITE
+
+/* Define if SSE2 support should be compiled in */
+#cmakedefine01 USE_SSE2
+
+/* UPnP support not compiled if undefined, otherwise value (0 or 1) determines
+   default state */
+@USE_UPNP_LINE@
+
+/* Define WORDS_BIGENDIAN to 1 if your processor stores words with the most
+   significant byte first (like Motorola and SPARC, unlike Intel). */
+#cmakedefine01 WORDS_BIGENDIAN
+
+/* Number of bits in a file offset, on hosts where this is settable. */
+#cmakedefine _FILE_OFFSET_BITS @_FILE_OFFSET_BITS@
+
+/* Define for large files, on AIX-style hosts. */
+#cmakedefine _LARGE_FILES @_LARGE_FILES@
+
+#endif //BITCOIN_CONFIG_H

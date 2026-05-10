@@ -62,7 +62,6 @@ depends
 .deps
 .dirstamp
 .libs
-.vscode
 .cursor
 .venv
 .*.swp
@@ -113,7 +112,23 @@ zorkcoin-qt_test
 qrc_*.cpp
 # Mac specific
 .DS_Store
-build
+
+# CMake / IDE build trees (preset default: build/<presetName>/)
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+cmake-build-*/
+.vs/
+CMakeUserPresets.json
+
+# Accidental in-source CMake configure at repo root
+/CMakeCache.txt
+/CMakeFiles/
+/cmake_install.cmake
+/CTestTestfile.cmake
+/install_manifest.txt
+/compile_commands.json
 
 # Previous releases
 releases

@@ -1,0 +1,1515 @@
+{
+  "fuzz_target_names": [
+    "addition_overflow",
+    "addr_info_deserialize",
+    "addrdb",
+    "address_deserialize",
+    "addrman",
+    "addrman_deserialize",
+    "asmap",
+    "asmap_direct",
+    "autofile",
+    "banentry_deserialize",
+    "banman",
+    "base_encode_decode",
+    "bech32",
+    "block",
+    "block_deserialize",
+    "block_file_info_deserialize",
+    "block_filter_deserialize",
+    "block_header",
+    "block_header_and_short_txids_deserialize",
+    "blockfilter",
+    "blockheader_deserialize",
+    "blocklocator_deserialize",
+    "blockmerkleroot",
+    "blocktransactions_deserialize",
+    "blocktransactionsrequest_deserialize",
+    "blockundo_deserialize",
+    "bloom_filter",
+    "bloomfilter_deserialize",
+    "buffered_file",
+    "chain",
+    "checkqueue",
+    "coins_deserialize",
+    "coins_view",
+    "connman",
+    "crypto",
+    "crypto_aes256",
+    "crypto_aes256cbc",
+    "crypto_chacha20",
+    "crypto_chacha20_poly1305_aead",
+    "crypto_common",
+    "crypto_hkdf_hmac_sha256_l32",
+    "crypto_poly1305",
+    "cuckoocache",
+    "decode_tx",
+    "descriptor_parse",
+    "diskblockindex_deserialize",
+    "eval_script",
+    "fee_rate",
+    "fee_rate_deserialize",
+    "fees",
+    "flat_file_pos_deserialize",
+    "flatfile",
+    "float",
+    "golomb_rice",
+    "hex",
+    "http_request",
+    "integer",
+    "inv_deserialize",
+    "key",
+    "key_io",
+    "key_origin_info_deserialize",
+    "kitchen_sink",
+    "load_external_block_file",
+    "locale",
+    "merkle_block_deserialize",
+    "merkleblock",
+    "message",
+    "messageheader_deserialize",
+    "multiplication_overflow",
+    "net",
+    "net_permissions",
+    "netaddr_deserialize",
+    "netaddress",
+    "out_point_deserialize",
+    "p2p_transport_deserializer",
+    "parse_hd_keypath",
+    "parse_iso8601",
+    "parse_numbers",
+    "parse_script",
+    "parse_univalue",
+    "partial_merkle_tree_deserialize",
+    "partially_downloaded_block.cpp",
+    "partially_signed_transaction_deserialize",
+    "policy_estimator",
+    "policy_estimator_io",
+    "pow",
+    "prefilled_transaction_deserialize",
+    "prevector",
+    "primitives_transaction",
+    "process_message",
+    "process_message_addr",
+    "process_message_block",
+    "process_message_blocktxn",
+    "process_message_cmpctblock",
+    "process_message_feefilter",
+    "process_message_filteradd",
+    "process_message_filterclear",
+    "process_message_filterload",
+    "process_message_getaddr",
+    "process_message_getblocks",
+    "process_message_getblocktxn",
+    "process_message_getdata",
+    "process_message_getheaders",
+    "process_message_headers",
+    "process_message_inv",
+    "process_message_mempool",
+    "process_message_notfound",
+    "process_message_ping",
+    "process_message_pong",
+    "process_message_sendcmpct",
+    "process_message_sendheaders",
+    "process_message_tx",
+    "process_message_verack",
+    "process_message_version",
+    "process_messages",
+    "protocol",
+    "psbt",
+    "psbt_input_deserialize",
+    "psbt_output_deserialize",
+    "pub_key_deserialize",
+    "random",
+    "rbf",
+    "rolling_bloom_filter",
+    "script",
+    "script_bitcoin_consensus",
+    "script_descriptor_cache",
+    "script_deserialize",
+    "script_flags",
+    "script_interpreter",
+    "script_assets_test_minimizer",
+    "script_ops",
+    "script_sigcache",
+    "script_sign",
+    "scriptnum_ops",
+    "secp256k1_ec_seckey_import_export_der",
+    "secp256k1_ecdsa_signature_parse_der_lax",
+    "service_deserialize",
+    "signature_checker",
+    "signet",
+    "snapshotmetadata_deserialize",
+    "span",
+    "spanparsing",
+    "string",
+    "strprintf",
+    "sub_net_deserialize",
+    "system",
+    "timedata",
+    "transaction",
+    "tx_in",
+    "tx_in_deserialize",
+    "tx_out",
+    "txoutcompressor_deserialize",
+    "txrequest",
+    "txundo_deserialize",
+    "uint160_deserialize",
+    "uint256_deserialize",
+    "versionbits"
+  ],
+  "fuzz_programs": [
+    {
+      "name": "addition_overflow",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/addition_overflow.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "addr_info_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DADDR_INFO_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "addrdb",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/addrdb.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "address_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DADDRESS_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "addrman",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/addrman.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "addrman_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DADDRMAN_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "asmap",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/asmap.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "asmap_direct",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/asmap_direct.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "autofile",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/autofile.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "banentry_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBANENTRY_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "banman",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/banman.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "base_encode_decode",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/base_encode_decode.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "bech32",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/bech32.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "block",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/block.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "block_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCK_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "block_file_info_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCK_FILE_INFO_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "block_filter_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCK_FILTER_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "block_header",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/block_header.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "block_header_and_short_txids_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCK_HEADER_AND_SHORT_TXIDS_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "blockfilter",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/blockfilter.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "blockheader_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCKHEADER_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "blocklocator_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCKLOCATOR_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "blockmerkleroot",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCKMERKLEROOT=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "blocktransactions_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCKTRANSACTIONS_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "blocktransactionsrequest_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCKTRANSACTIONSREQUEST_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "blockundo_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOCKUNDO_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "bloom_filter",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/bloom_filter.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "bloomfilter_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DBLOOMFILTER_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "buffered_file",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/buffered_file.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "chain",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/chain.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "checkqueue",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/checkqueue.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "coins_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DCOINS_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "coins_view",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/coins_view.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "connman",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/connman.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto_aes256",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto_aes256.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto_aes256cbc",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto_aes256cbc.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto_chacha20",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto_chacha20.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto_chacha20_poly1305_aead",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto_chacha20_poly1305_aead.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto_common",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto_common.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto_hkdf_hmac_sha256_l32",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto_hkdf_hmac_sha256_l32.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "crypto_poly1305",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/crypto_poly1305.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "cuckoocache",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/cuckoocache.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "decode_tx",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/decode_tx.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "descriptor_parse",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/descriptor_parse.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "diskblockindex_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DDISKBLOCKINDEX_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "eval_script",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/eval_script.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "fee_rate",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/fee_rate.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "fee_rate_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DFEE_RATE_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "fees",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/fees.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "flat_file_pos_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DFLAT_FILE_POS_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "flatfile",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/flatfile.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "float",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/float.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "golomb_rice",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/golomb_rice.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "hex",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/hex.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "http_request",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/http_request.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "integer",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/integer.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "inv_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DINV_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "key",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/key.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "key_io",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/key_io.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "key_origin_info_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DKEY_ORIGIN_INFO_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "kitchen_sink",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/kitchen_sink.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "load_external_block_file",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/load_external_block_file.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "locale",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/locale.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "merkle_block_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMERKLE_BLOCK_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "merkleblock",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/merkleblock.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "message",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "messageheader_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGEHEADER_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "multiplication_overflow",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/multiplication_overflow.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "net",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/net.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "net_permissions",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/net_permissions.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "netaddr_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DNETADDR_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "netaddress",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/netaddress.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "out_point_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DOUT_POINT_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "p2p_transport_deserializer",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/p2p_transport_deserializer.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "parse_hd_keypath",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/parse_hd_keypath.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "parse_iso8601",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/parse_iso8601.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "parse_numbers",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/parse_numbers.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "parse_script",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/parse_script.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "parse_univalue",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/parse_univalue.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "prevector",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/prevector.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "partial_merkle_tree_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DPARTIAL_MERKLE_TREE_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "partially_signed_transaction_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DPARTIALLY_SIGNED_TRANSACTION_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "policy_estimator",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/policy_estimator.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "policy_estimator_io",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/policy_estimator_io.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "pow",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/pow.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "prefilled_transaction_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DPREFILLED_TRANSACTION_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "primitives_transaction",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/primitives_transaction.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_messages",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/process_messages.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_addr",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=addr",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_block",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=block",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_blocktxn",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=blocktxn",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_cmpctblock",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=cmpctblock",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_feefilter",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=feefilter",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_filteradd",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=filteradd",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_filterclear",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=filterclear",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_filterload",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=filterload",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_getaddr",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=getaddr",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_getblocks",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=getblocks",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_getblocktxn",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=getblocktxn",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_getdata",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=getdata",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_getheaders",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=getheaders",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_headers",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=headers",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_inv",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=inv",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_mempool",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=mempool",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_notfound",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=notfound",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_ping",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=ping",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_pong",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=pong",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_sendcmpct",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=sendcmpct",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_sendheaders",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=sendheaders",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_tx",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=tx",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_verack",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=verack",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "process_message_version",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DMESSAGE_TYPE=version",
+      "sources": "test/fuzz/process_message.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "protocol",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/protocol.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "psbt",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/psbt.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "psbt_input_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DPSBT_INPUT_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "psbt_output_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DPSBT_OUTPUT_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "pub_key_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DPUB_KEY_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "random",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/random.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "rbf",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/rbf.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "rolling_bloom_filter",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/rolling_bloom_filter.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_bitcoin_consensus",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_bitcoin_consensus.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_descriptor_cache",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_descriptor_cache.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DSCRIPT_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_flags",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_flags.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_interpreter",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_interpreter.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_assets_test_minimizer",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_assets_test_minimizer.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(RELDFLAGS) $(AM_LDFLAGS) $(LIBTOOL_APP_LDFLAGS)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_ops",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_ops.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_sigcache",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_sigcache.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "script_sign",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/script_sign.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "scriptnum_ops",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/scriptnum_ops.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "secp256k1_ec_seckey_import_export_der",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/secp256k1_ec_seckey_import_export_der.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "secp256k1_ecdsa_signature_parse_der_lax",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/secp256k1_ecdsa_signature_parse_der_lax.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "service_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DSERVICE_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "signature_checker",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/signature_checker.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "signet",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/signet.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(RELDFLAGS) $(AM_LDFLAGS) $(LIBTOOL_APP_LDFLAGS)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "snapshotmetadata_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DSNAPSHOTMETADATA_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "span",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/span.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "spanparsing",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/spanparsing.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "string",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/string.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "strprintf",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/strprintf.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "sub_net_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DSUB_NET_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "system",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/system.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "timedata",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/timedata.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "transaction",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/transaction.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "tx_in",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/tx_in.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "tx_in_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DTX_IN_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "tx_out",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/tx_out.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "txoutcompressor_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DTXOUTCOMPRESSOR_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "txrequest",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/txrequest.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "txundo_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DTXUNDO_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "uint160_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DUINT160_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "uint256_deserialize",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES) -DUINT256_DESERIALIZE=1",
+      "sources": "test/fuzz/deserialize.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    },
+    {
+      "name": "versionbits",
+      "cppflags": "$(AM_CPPFLAGS) $(BITCOIN_INCLUDES)",
+      "sources": "test/fuzz/versionbits.cpp",
+      "cxxflags": "$(AM_CXXFLAGS) $(PIE_FLAGS)",
+      "ldflags": "$(FUZZ_SUITE_LDFLAGS_COMMON)",
+      "ldadd": "$(FUZZ_SUITE_LD_COMMON)"
+    }
+  ],
+  "ci_configs": [
+    {
+      "script": "00_setup_env_arm.sh",
+      "BITCOIN_CONFIG": "--enable-glibc-back-compat --enable-reduce-exports CXXFLAGS=-Wno-psabi --enable-werror --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_i686_centos.sh",
+      "BITCOIN_CONFIG": "--enable-zmq --with-gui=qt5 --enable-reduce-exports --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_mac.sh",
+      "BITCOIN_CONFIG": "--with-gui --enable-reduce-exports --enable-werror --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_mac_host.sh",
+      "BITCOIN_CONFIG": "--with-gui --enable-reduce-exports --enable-werror --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_native_asan.sh",
+      "BITCOIN_CONFIG": "--enable-zmq --with-incompatible-bdb --with-gui=qt5 CPPFLAGS='-DARENA_DEBUG -DDEBUG_LOCKORDER' --with-sanitizers=address,integer,undefined CC=clang CXX=clang++ --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_native_fuzz.sh",
+      "BITCOIN_CONFIG": "--enable-fuzz --with-sanitizers=fuzzer,address,undefined CC=clang CXX=clang++ --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_native_fuzz_with_valgrind.sh",
+      "BITCOIN_CONFIG": "--enable-fuzz --with-sanitizers=fuzzer CC=clang CXX=clang++"
+    },
+    {
+      "script": "00_setup_env_native_msan.sh",
+      "BITCOIN_CONFIG": "--enable-wallet --with-sanitizers=memory --with-asm=no --prefix=${BASE_ROOT_DIR}/depends/x86_64-pc-linux-gnu/ CC=clang CXX=clang++ CFLAGS='${MSAN_FLAGS}' CXXFLAGS='${MSAN_AND_LIBCXX_FLAGS}' BDB_LIBS='-L${BDB_PREFIX}/lib -ldb_cxx-4.8' BDB_CFLAGS='-I${BDB_PREFIX}/include'"
+    },
+    {
+      "script": "00_setup_env_native_multiprocess.sh",
+      "BITCOIN_CONFIG": "--with-boost-process"
+    },
+    {
+      "script": "00_setup_env_native_nowallet.sh",
+      "BITCOIN_CONFIG": "--enable-glibc-back-compat --enable-reduce-exports CC=clang-3.8 CXX=clang++-3.8 --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_native_qt5.sh",
+      "BITCOIN_CONFIG": "--enable-zmq --with-libs=no --with-gui=qt5 --enable-glibc-back-compat --enable-reduce-exports --enable-c++17 --enable-debug CFLAGS=\\"
+    },
+    {
+      "script": "00_setup_env_native_tsan.sh",
+      "BITCOIN_CONFIG": "--enable-zmq --with-gui=no CPPFLAGS='-DARENA_DEBUG -DDEBUG_LOCKORDER' CXXFLAGS='-g' --with-sanitizers=thread CC=clang CXX='clang++ -stdlib=libc++' --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_native_valgrind.sh",
+      "BITCOIN_CONFIG": "--enable-zmq --with-incompatible-bdb --with-gui=no CC=clang CXX=clang++"
+    },
+    {
+      "script": "00_setup_env_s390x.sh",
+      "BITCOIN_CONFIG": "--enable-reduce-exports --with-incompatible-bdb --with-boost-process"
+    },
+    {
+      "script": "00_setup_env_win64.sh",
+      "BITCOIN_CONFIG": "--enable-reduce-exports --disable-gui-tests --without-boost-process"
+    }
+  ],
+  "ac_define_names": [
+    "CHAR_EQUALS_INT8",
+    "CLIENT_VERSION_BUILD",
+    "CLIENT_VERSION_IS_RELEASE",
+    "CLIENT_VERSION_MAJOR",
+    "CLIENT_VERSION_MINOR",
+    "CLIENT_VERSION_REVISION",
+    "COPYRIGHT_HOLDERS",
+    "COPYRIGHT_HOLDERS_FINAL",
+    "COPYRIGHT_HOLDERS_SUBSTITUTION",
+    "COPYRIGHT_YEAR",
+    "ENABLE_ASERT_REGTEST",
+    "ENABLE_AVX2",
+    "ENABLE_SHANI",
+    "ENABLE_SSE41",
+    "ENABLE_WALLET",
+    "ENABLE_ZMQ",
+    "HAVE_BUILTIN_CLZL",
+    "HAVE_BUILTIN_CLZLL",
+    "HAVE_CONSENSUS_LIB",
+    "HAVE_FDATASYNC",
+    "HAVE_GETENTROPY",
+    "HAVE_GETENTROPY_RAND",
+    "HAVE_GMTIME_R",
+    "HAVE_MALLOC_INFO",
+    "HAVE_MALLOPT_ARENA_MAX",
+    "HAVE_POSIX_FALLOCATE",
+    "HAVE_STD__SYSTEM",
+    "HAVE_SYSCTL",
+    "HAVE_SYSCTL_ARND",
+    "HAVE_SYSTEM",
+    "HAVE_SYS_GETRANDOM",
+    "HAVE_THREAD_LOCAL",
+    "HAVE_VISIBILITY_ATTRIBUTE",
+    "HAVE_WSYSTEM",
+    "USE_ASM",
+    "USE_DBUS",
+    "USE_QRCODE",
+    "USE_SQLITE",
+    "USE_SSE2",
+    "USE_UPNP"
+  ]
+}

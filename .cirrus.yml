@@ -142,3 +142,15 @@ task:
     CI_USE_APT_INSTALL: "no"
     PACKAGE_MANAGER_INSTALL: "echo"  # Nothing to do
     FILE_ENV: "./ci/test/00_setup_env_mac_host.sh"
+
+task:
+  name: 'x86_64 Linux  [CMake smoke]  [focal]  [unit tests via ctest]'
+  container:
+    image: ubuntu:focal
+    cpu: 2
+    memory: 8G
+  install_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends git ca-certificates cmake make g++ pkg-config libboost-filesystem-dev libboost-thread-dev libboost-test-dev libevent-dev libssl-dev libfmt-dev libzmq3-dev libsqlite3-dev libdb-dev
+  script:
+    - ./ci/cmake_ci.sh
