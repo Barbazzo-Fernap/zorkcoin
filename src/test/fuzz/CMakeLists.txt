@@ -2,7 +2,7 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-add_library(test_fuzz STATIC ${CMAKE_SOURCE_DIR}/src/test/fuzz/fuzz.cpp)
+add_library(test_fuzz STATIC fuzz.cpp)
 target_include_directories(test_fuzz PRIVATE ${ZORKCOIN_COMMON_INCLUDES})
 target_link_libraries(test_fuzz PUBLIC
   bitcoin_server

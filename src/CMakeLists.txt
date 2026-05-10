@@ -55,69 +55,14 @@ add_library(bitcoin_libmw STATIC ${LIBMW_SRC})
 zorkcoin_target_common(bitcoin_libmw)
 add_dependencies(bitcoin_libmw gen_build_header)
 
-#=============================
-# Crypto (SIMD object libraries)
-#=============================
-set(CRYPTO_BASE ${LIBBITCOIN_CRYPTO_BASE_SOURCES})
-if(ENABLE_ASM)
-  list(APPEND CRYPTO_BASE ${CMAKE_CURRENT_SOURCE_DIR}/crypto/sha256_sse4.cpp)
-endif()
-add_library(bitcoin_crypto_base STATIC ${CRYPTO_BASE})
-zorkcoin_target_common(bitcoin_crypto_base)
-target_link_libraries(bitcoin_crypto_base PUBLIC OpenSSL::Crypto)
-if(ENABLE_SSE41)
-  add_library(bitcoin_crypto_sse41 STATIC ${LIBBITCOIN_CRYPTO_SSE41_SOURCES})
-  zorkcoin_target_common(bitcoin_crypto_sse41)
-  target_compile_options(bitcoin_crypto_sse41 PRIVATE -msse4.1)
-  target_compile_definitions(bitcoin_crypto_sse41 PRIVATE ENABLE_SSE41)
-endif()
-if(ENABLE_AVX2)
-  add_library(bitcoin_crypto_avx2 STATIC ${LIBBITCOIN_CRYPTO_AVX2_SOURCES})
-  zorkcoin_target_common(bitcoin_crypto_avx2)
-  target_compile_options(bitcoin_crypto_avx2 PRIVATE -mavx -mavx2)
-  target_compile_definitions(bitcoin_crypto_avx2 PRIVATE ENABLE_AVX2)
-endif()
-if(ENABLE_SHANI)
-  add_library(bitcoin_crypto_shani STATIC ${LIBBITCOIN_CRYPTO_SHANI_SOURCES})
-  zorkcoin_target_common(bitcoin_crypto_shani)
-  target_compile_options(bitcoin_crypto_shani PRIVATE -msse4 -msha)
-  target_compile_definitions(bitcoin_crypto_shani PRIVATE ENABLE_SHANI)
-endif()
-
-set(BITCOIN_CRYPTO_LIBS bitcoin_crypto_base)
-if(ENABLE_SSE41)
-  list(APPEND BITCOIN_CRYPTO_LIBS bitcoin_crypto_sse41)
-endif()
-if(ENABLE_AVX2)
-  list(APPEND BITCOIN_CRYPTO_LIBS bitcoin_crypto_avx2)
-endif()
-if(ENABLE_SHANI)
-  list(APPEND BITCOIN_CRYPTO_LIBS bitcoin_crypto_shani)
-endif()
+add_subdirectory(crypto)
+add_subdirectory(util)
+add_subdirectory(consensus)
+add_subdirectory(common)
 
 #=============================
 # Core static libraries
 #=============================
-add_library(bitcoin_consensus STATIC ${LIBBITCOIN_CONSENSUS_SOURCES})
-zorkcoin_target_common(bitcoin_consensus)
-
-add_library(bitcoin_common STATIC ${LIBBITCOIN_COMMON_SOURCES})
-zorkcoin_target_common(bitcoin_common)
-
-set(UTIL_SRC ${LIBBITCOIN_UTIL_SOURCES})
-add_library(bitcoin_util STATIC ${UTIL_SRC}
-  ${CMAKE_CURRENT_BINARY_DIR}/obj/build.h
-)
-zorkcoin_target_common(bitcoin_util)
-target_include_directories(bitcoin_util PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/obj)
-add_dependencies(bitcoin_util gen_build_header)
-if(NOT WIN32)
-  target_sources(bitcoin_util PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/util/url.cpp)
-endif()
-if(ENABLE_GLIBC_BACK_COMPAT)
-  target_sources(bitcoin_util PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/compat/glibc_compat.cpp)
-endif()
-
 add_library(bitcoin_cli STATIC ${LIBBITCOIN_CLI_SOURCES})
 zorkcoin_target_common(bitcoin_cli)
 
@@ -381,8 +326,6 @@ endif()
 if(WITH_LIBS AND NOT ENABLE_FUZZ)
   add_library(bitcoinconsensus SHARED
     ${CMAKE_CURRENT_SOURCE_DIR}/support/cleanse.cpp
-    ${CRYPTO_BASE}
-    ${LIBBITCOIN_CONSENSUS_SOURCES}
   )
   zorkcoin_target_common(bitcoinconsensus)
   target_compile_definitions(bitcoinconsensus PRIVATE BUILD_BITCOIN_INTERNAL)
@@ -390,7 +333,14 @@ if(WITH_LIBS AND NOT ENABLE_FUZZ)
     ${CMAKE_CURRENT_BINARY_DIR}/obj
     ${CMAKE_SOURCE_DIR}/src/secp256k1-zkp/include
   )
-  target_link_libraries(bitcoinconsensus PRIVATE secp256k1 OpenSSL::Crypto fmt::fmt bitcoin_libmw)
+  target_link_libraries(bitcoinconsensus PRIVATE
+    bitcoin_consensus
+    ${BITCOIN_CRYPTO_LIBS}
+    secp256k1
+    OpenSSL::Crypto
+    fmt::fmt
+    bitcoin_libmw
+  )
   install(TARGETS bitcoinconsensus LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
   install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/script/bitcoinconsensus.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 endif()
@@ -399,15 +349,15 @@ endif()
 # Tests, benchmarks, and fuzz
 #=============================
 if(ENABLE_TESTS AND NOT ENABLE_FUZZ)
-  add_subdirectory(cmake/test_suite)
+  add_subdirectory(test)
 endif()
 
 if(ENABLE_BENCH AND NOT ENABLE_FUZZ)
-  add_subdirectory(cmake/bench)
+  add_subdirectory(bench)
 endif()
 
 if(ENABLE_FUZZ)
-  add_subdirectory(cmake/fuzz)
+  add_subdirectory(test/fuzz)
 endif()
 
 #=============================

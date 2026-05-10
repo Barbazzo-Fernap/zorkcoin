@@ -38,12 +38,16 @@ set(CLIENT_VERSION_IS_RELEASE 1)
 #=============================
 # CMake module path and includes
 #=============================
-list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
+list(APPEND CMAKE_MODULE_PATH
+  ${PROJECT_SOURCE_DIR}/cmake
+  ${PROJECT_SOURCE_DIR}/cmake/module
+)
 
 include(GNUInstallDirs)
 include(FeatureSummary)
 enable_testing()
 include(Options)
+include(ProcessConfigurations)
 
 #=============================
 # Language setup

@@ -2,8 +2,6 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-include(${CMAKE_SOURCE_DIR}/src/cmake/bench_sources.cmake)
-
 set(_gen_py ${CMAKE_SOURCE_DIR}/cmake/json_raw_header.py)
 set(_raw ${CMAKE_SOURCE_DIR}/src/bench/data/block413567.raw)
 set(_raw_out ${CMAKE_CURRENT_BINARY_DIR}/bench/data/block413567.raw.h)
@@ -14,18 +12,48 @@ add_custom_command(
   DEPENDS ${_raw} ${_gen_py}
 )
 
-set(_bench_src ${BENCH_ZORKCOIN_SOURCES})
+add_executable(bench_zorkcoin
+  addrman.cpp
+  bench_bitcoin.cpp
+  bench.cpp
+  block_assemble.cpp
+  checkblock.cpp
+  checkqueue.cpp
+  data.cpp
+  duplicate_inputs.cpp
+  examples.cpp
+  rollingbloom.cpp
+  chacha20.cpp
+  chacha_poly_aead.cpp
+  crypto_hash.cpp
+  ccoins_caching.cpp
+  gcs_filter.cpp
+  hashpadding.cpp
+  merkle_root.cpp
+  mempool_eviction.cpp
+  mempool_stress.cpp
+  nanobench.cpp
+  rpc_blockchain.cpp
+  rpc_mempool.cpp
+  util_time.cpp
+  verify_script.cpp
+  base58.cpp
+  bech32.cpp
+  lockedpool.cpp
+  poly1305.cpp
+  prevector.cpp
+  ${_raw_out}
+)
 if(ENABLE_WALLET)
-  list(APPEND _bench_src
-    ${CMAKE_SOURCE_DIR}/src/bench/coin_selection.cpp
-    ${CMAKE_SOURCE_DIR}/src/bench/wallet_balance.cpp
+  target_sources(bench_zorkcoin PRIVATE
+    coin_selection.cpp
+    wallet_balance.cpp
   )
 endif()
 
-add_executable(bench_zorkcoin ${_bench_src} ${_raw_out})
 target_include_directories(bench_zorkcoin PRIVATE
   ${ZORKCOIN_COMMON_INCLUDES}
-  ${CMAKE_CURRENT_BINARY_DIR}/bench
+  ${CMAKE_CURRENT_BINARY_DIR}
 )
 # Link order matches src/Makefile.bench.include bench_bench_zorkcoin_LDADD; test_util must stay inside --start-group.
 target_link_libraries(bench_zorkcoin PRIVATE ${ZORKCOIN_LINKER_GROUP_START})

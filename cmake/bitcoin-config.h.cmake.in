@@ -1,4 +1,6 @@
-/* Generated template for CMake configure_file — keep in sync with src/config/bitcoin-config.h.in */
+/* CMake configure_file template for HAVE_* / CLIENT_* macros (Bitcoin Core layout).
+ * Keep in sync with src/config/bitcoin-config.h.in where applicable.
+ */
 #ifndef BITCOIN_CONFIG_H
 #define BITCOIN_CONFIG_H
 /* src/config/bitcoin-config.h.in.  Generated from configure.ac by autoheader.  */

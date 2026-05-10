@@ -2,8 +2,6 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-include(${CMAKE_SOURCE_DIR}/src/cmake/test_sources.cmake)
-
 find_package(Boost REQUIRED COMPONENTS unit_test_framework)
 
 set(_gen_py ${CMAKE_SOURCE_DIR}/cmake/json_raw_header.py)
@@ -40,8 +38,87 @@ add_custom_command(
 list(APPEND _gen_headers ${_raw_out})
 
 add_executable(test_zorkcoin
-  ${BITCOIN_TEST_SUITE_SOURCES}
-  ${TEST_ZORKCOIN_SOURCES}
+  main.cpp
+  arith_uint256_tests.cpp
+  addrman_tests.cpp
+  amount_tests.cpp
+  allocator_tests.cpp
+  base32_tests.cpp
+  base58_tests.cpp
+  base64_tests.cpp
+  bech32_tests.cpp
+  bip32_tests.cpp
+  blockchain_tests.cpp
+  blockfilter_tests.cpp
+  blockfilter_index_tests.cpp
+  bloom_tests.cpp
+  bswap_tests.cpp
+  checkqueue_tests.cpp
+  coins_tests.cpp
+  compilerbug_tests.cpp
+  compress_tests.cpp
+  crypto_tests.cpp
+  cuckoocache_tests.cpp
+  denialofservice_tests.cpp
+  descriptor_tests.cpp
+  flatfile_tests.cpp
+  fs_tests.cpp
+  getarg_tests.cpp
+  hash_tests.cpp
+  interfaces_tests.cpp
+  key_io_tests.cpp
+  key_tests.cpp
+  logging_tests.cpp
+  dbwrapper_tests.cpp
+  validation_tests.cpp
+  mempool_tests.cpp
+  merkle_tests.cpp
+  merkleblock_tests.cpp
+  miner_tests.cpp
+  multisig_tests.cpp
+  net_tests.cpp
+  netbase_tests.cpp
+  pmt_tests.cpp
+  policy_fee_tests.cpp
+  policyestimator_tests.cpp
+  pow_tests.cpp
+  prevector_tests.cpp
+  raii_event_tests.cpp
+  random_tests.cpp
+  ref_tests.cpp
+  reverselock_tests.cpp
+  rpc_tests.cpp
+  sanity_tests.cpp
+  scheduler_tests.cpp
+  script_p2sh_tests.cpp
+  script_tests.cpp
+  script_standard_tests.cpp
+  scriptnum_tests.cpp
+  kheavyhash_tests.cpp
+  serialize_tests.cpp
+  settings_tests.cpp
+  sighash_tests.cpp
+  sigopcount_tests.cpp
+  skiplist_tests.cpp
+  streams_tests.cpp
+  sync_tests.cpp
+  system_tests.cpp
+  util_threadnames_tests.cpp
+  timedata_tests.cpp
+  torcontrol_tests.cpp
+  transaction_tests.cpp
+  txindex_tests.cpp
+  txrequest_tests.cpp
+  txvalidation_tests.cpp
+  txvalidationcache_tests.cpp
+  uint256_tests.cpp
+  util_tests.cpp
+  validation_block_tests.cpp
+  validation_chainstate_tests.cpp
+  validation_chainstatemanager_tests.cpp
+  validation_flush_tests.cpp
+  validationinterface_tests.cpp
+  versionbits_tests.cpp
   ${_gen_headers}
 )
 target_include_directories(test_zorkcoin PRIVATE
