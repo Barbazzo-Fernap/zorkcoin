@@ -2,12 +2,12 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-# Ubuntu 20.04 LTS Focal, https://wiki.ubuntu.com/Releases:
-#  - CMake 3.16.3, https://packages.ubuntu.com/focal/cmake
-#
 # Ubuntu 22.04 LTS Jammy Jellyfish, https://wiki.ubuntu.com/Releases, EOSS in June 2027:
 #  - CMake 3.22.1, https://packages.ubuntu.com/jammy/cmake
-cmake_minimum_required(VERSION 3.16)
+#
+# 3.21+ is required so install(TARGETS ... OPTIONAL) works for partial trees (e.g. install
+# after building only some targets without failing on missing libbitcoinconsensus).
+cmake_minimum_required(VERSION 3.21)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
   message(FATAL_ERROR "In-source builds are not allowed.")
@@ -48,6 +48,7 @@ include(FeatureSummary)
 enable_testing()
 include(Options)
 include(ProcessConfigurations)
+include(Lcov)
 
 #=============================
 # Language setup
@@ -185,6 +186,18 @@ add_subdirectory(src)
 add_custom_target(ide-clean
   COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target clean
   COMMENT "Generator clean (objects/libraries/binaries for this build directory)"
+  USES_TERMINAL
+)
+
+set(_functional_runner_args "")
+if(ENABLE_EXTENDED_FUNCTIONAL_TESTS)
+  list(APPEND _functional_runner_args --extended)
+endif()
+add_custom_target(functional-tests
+  COMMAND ${CMAKE_COMMAND} -E env TIMEOUT=15
+    ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/test/functional/test_runner.py ${_functional_runner_args}
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  COMMENT "Python functional tests (pass --extended via -DENABLE_EXTENDED_FUNCTIONAL_TESTS=ON)"
   USES_TERMINAL
 )
 

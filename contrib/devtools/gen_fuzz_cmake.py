@@ -78,7 +78,7 @@ def main() -> int:
                     clean.append(f"target_compile_definitions({exe} PRIVATE {macro})")
             elif token.startswith("-I"):
                 clean.append(f'target_include_directories({exe} PRIVATE "{token[2:]}")')
-        clean.append(f"target_link_libraries({exe} PRIVATE bitcoin_fuzz_suite)")
+        clean.append(f"zorkcoin_fuzz_executable_link({exe})")
         clean.append(f"set_target_properties({exe} PROPERTIES")
         clean.append("  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz")
         clean.append(")")

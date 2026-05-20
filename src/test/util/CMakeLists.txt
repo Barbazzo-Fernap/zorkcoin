@@ -2,7 +2,7 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit.
 
-if(NOT ENABLE_TESTS AND NOT ENABLE_BENCH)
+if(NOT ENABLE_TESTS AND NOT ENABLE_BENCH AND NOT ENABLE_FUZZ)
   return()
 endif()
 

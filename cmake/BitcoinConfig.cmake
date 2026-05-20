@@ -197,14 +197,9 @@ if(WITH_LIBS AND NOT ENABLE_FUZZ)
 endif()
 
 #=============================
-# Qt placeholders (set in Qt CMake)
+# Qt (bitcoin.cpp tests #if defined(QT_STATICPLUGIN) / QT_QPA_PLATFORM_* — must not #define to 0)
 #=============================
-set(QT_STATICPLUGIN 0)
-set(QT_QPA_PLATFORM_WINDOWS 0)
-set(QT_QPA_PLATFORM_XCB 0)
-set(QT_QPA_PLATFORM_COCOA 0)
-set(QT_QPA_PLATFORM_MINIMAL 0)
-set(QT_QPA_PLATFORM_ANDROID 0)
+set(QT_PLATFORM_MACROS "")
 
 #=============================
 # Optional SIMD (crypto)
@@ -212,8 +207,13 @@ set(QT_QPA_PLATFORM_ANDROID 0)
 set(USE_ASM ${ENABLE_ASM})
 set(USE_SSE2 ${ENABLE_SSE2})
 set(USE_SQLITE 0)
-set(USE_QRCODE 0)
-set(USE_DBUS 0)
+# USE_QRCODE / USE_DBUS may be set in Dependencies.cmake before bitcoin-config.h is generated.
+if(NOT DEFINED USE_QRCODE)
+  set(USE_QRCODE 0)
+endif()
+if(NOT DEFINED USE_DBUS)
+  set(USE_DBUS 0)
+endif()
 set(ENABLE_SSE41 0)
 set(ENABLE_AVX2 0)
 set(ENABLE_SHANI 0)

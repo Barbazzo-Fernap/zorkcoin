@@ -6,7 +6,7 @@ endif()
 add_executable(fuzz_addition_overflow
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/addition_overflow.cpp
 )
-target_link_libraries(fuzz_addition_overflow PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_addition_overflow)
 set_target_properties(fuzz_addition_overflow PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -15,7 +15,7 @@ add_executable(fuzz_addr_info_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_addr_info_deserialize PRIVATE ADDR_INFO_DESERIALIZE=1)
-target_link_libraries(fuzz_addr_info_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_addr_info_deserialize)
 set_target_properties(fuzz_addr_info_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -23,7 +23,7 @@ set_target_properties(fuzz_addr_info_deserialize PROPERTIES
 add_executable(fuzz_addrdb
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/addrdb.cpp
 )
-target_link_libraries(fuzz_addrdb PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_addrdb)
 set_target_properties(fuzz_addrdb PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -32,7 +32,7 @@ add_executable(fuzz_address_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_address_deserialize PRIVATE ADDRESS_DESERIALIZE=1)
-target_link_libraries(fuzz_address_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_address_deserialize)
 set_target_properties(fuzz_address_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -40,7 +40,7 @@ set_target_properties(fuzz_address_deserialize PROPERTIES
 add_executable(fuzz_addrman
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/addrman.cpp
 )
-target_link_libraries(fuzz_addrman PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_addrman)
 set_target_properties(fuzz_addrman PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -49,7 +49,7 @@ add_executable(fuzz_addrman_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_addrman_deserialize PRIVATE ADDRMAN_DESERIALIZE=1)
-target_link_libraries(fuzz_addrman_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_addrman_deserialize)
 set_target_properties(fuzz_addrman_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -57,7 +57,7 @@ set_target_properties(fuzz_addrman_deserialize PROPERTIES
 add_executable(fuzz_asmap
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/asmap.cpp
 )
-target_link_libraries(fuzz_asmap PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_asmap)
 set_target_properties(fuzz_asmap PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -65,7 +65,7 @@ set_target_properties(fuzz_asmap PROPERTIES
 add_executable(fuzz_asmap_direct
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/asmap_direct.cpp
 )
-target_link_libraries(fuzz_asmap_direct PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_asmap_direct)
 set_target_properties(fuzz_asmap_direct PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -73,7 +73,7 @@ set_target_properties(fuzz_asmap_direct PROPERTIES
 add_executable(fuzz_autofile
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/autofile.cpp
 )
-target_link_libraries(fuzz_autofile PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_autofile)
 set_target_properties(fuzz_autofile PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -82,7 +82,7 @@ add_executable(fuzz_banentry_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_banentry_deserialize PRIVATE BANENTRY_DESERIALIZE=1)
-target_link_libraries(fuzz_banentry_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_banentry_deserialize)
 set_target_properties(fuzz_banentry_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -90,7 +90,7 @@ set_target_properties(fuzz_banentry_deserialize PROPERTIES
 add_executable(fuzz_banman
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/banman.cpp
 )
-target_link_libraries(fuzz_banman PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_banman)
 set_target_properties(fuzz_banman PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -98,7 +98,7 @@ set_target_properties(fuzz_banman PROPERTIES
 add_executable(fuzz_base_encode_decode
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/base_encode_decode.cpp
 )
-target_link_libraries(fuzz_base_encode_decode PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_base_encode_decode)
 set_target_properties(fuzz_base_encode_decode PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -106,7 +106,7 @@ set_target_properties(fuzz_base_encode_decode PROPERTIES
 add_executable(fuzz_bech32
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/bech32.cpp
 )
-target_link_libraries(fuzz_bech32 PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_bech32)
 set_target_properties(fuzz_bech32 PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -114,7 +114,7 @@ set_target_properties(fuzz_bech32 PROPERTIES
 add_executable(fuzz_block
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/block.cpp
 )
-target_link_libraries(fuzz_block PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_block)
 set_target_properties(fuzz_block PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -123,7 +123,7 @@ add_executable(fuzz_block_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_block_deserialize PRIVATE BLOCK_DESERIALIZE=1)
-target_link_libraries(fuzz_block_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_block_deserialize)
 set_target_properties(fuzz_block_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -132,7 +132,7 @@ add_executable(fuzz_block_file_info_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_block_file_info_deserialize PRIVATE BLOCK_FILE_INFO_DESERIALIZE=1)
-target_link_libraries(fuzz_block_file_info_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_block_file_info_deserialize)
 set_target_properties(fuzz_block_file_info_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -141,7 +141,7 @@ add_executable(fuzz_block_filter_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_block_filter_deserialize PRIVATE BLOCK_FILTER_DESERIALIZE=1)
-target_link_libraries(fuzz_block_filter_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_block_filter_deserialize)
 set_target_properties(fuzz_block_filter_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -149,7 +149,7 @@ set_target_properties(fuzz_block_filter_deserialize PROPERTIES
 add_executable(fuzz_block_header
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/block_header.cpp
 )
-target_link_libraries(fuzz_block_header PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_block_header)
 set_target_properties(fuzz_block_header PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -158,7 +158,7 @@ add_executable(fuzz_block_header_and_short_txids_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_block_header_and_short_txids_deserialize PRIVATE BLOCK_HEADER_AND_SHORT_TXIDS_DESERIALIZE=1)
-target_link_libraries(fuzz_block_header_and_short_txids_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_block_header_and_short_txids_deserialize)
 set_target_properties(fuzz_block_header_and_short_txids_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -166,7 +166,7 @@ set_target_properties(fuzz_block_header_and_short_txids_deserialize PROPERTIES
 add_executable(fuzz_blockfilter
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/blockfilter.cpp
 )
-target_link_libraries(fuzz_blockfilter PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_blockfilter)
 set_target_properties(fuzz_blockfilter PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -175,7 +175,7 @@ add_executable(fuzz_blockheader_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_blockheader_deserialize PRIVATE BLOCKHEADER_DESERIALIZE=1)
-target_link_libraries(fuzz_blockheader_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_blockheader_deserialize)
 set_target_properties(fuzz_blockheader_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -184,7 +184,7 @@ add_executable(fuzz_blocklocator_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_blocklocator_deserialize PRIVATE BLOCKLOCATOR_DESERIALIZE=1)
-target_link_libraries(fuzz_blocklocator_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_blocklocator_deserialize)
 set_target_properties(fuzz_blocklocator_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -193,7 +193,7 @@ add_executable(fuzz_blockmerkleroot
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_blockmerkleroot PRIVATE BLOCKMERKLEROOT=1)
-target_link_libraries(fuzz_blockmerkleroot PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_blockmerkleroot)
 set_target_properties(fuzz_blockmerkleroot PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -202,7 +202,7 @@ add_executable(fuzz_blocktransactions_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_blocktransactions_deserialize PRIVATE BLOCKTRANSACTIONS_DESERIALIZE=1)
-target_link_libraries(fuzz_blocktransactions_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_blocktransactions_deserialize)
 set_target_properties(fuzz_blocktransactions_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -211,7 +211,7 @@ add_executable(fuzz_blocktransactionsrequest_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_blocktransactionsrequest_deserialize PRIVATE BLOCKTRANSACTIONSREQUEST_DESERIALIZE=1)
-target_link_libraries(fuzz_blocktransactionsrequest_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_blocktransactionsrequest_deserialize)
 set_target_properties(fuzz_blocktransactionsrequest_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -220,7 +220,7 @@ add_executable(fuzz_blockundo_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_blockundo_deserialize PRIVATE BLOCKUNDO_DESERIALIZE=1)
-target_link_libraries(fuzz_blockundo_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_blockundo_deserialize)
 set_target_properties(fuzz_blockundo_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -228,7 +228,7 @@ set_target_properties(fuzz_blockundo_deserialize PROPERTIES
 add_executable(fuzz_bloom_filter
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/bloom_filter.cpp
 )
-target_link_libraries(fuzz_bloom_filter PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_bloom_filter)
 set_target_properties(fuzz_bloom_filter PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -237,7 +237,7 @@ add_executable(fuzz_bloomfilter_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_bloomfilter_deserialize PRIVATE BLOOMFILTER_DESERIALIZE=1)
-target_link_libraries(fuzz_bloomfilter_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_bloomfilter_deserialize)
 set_target_properties(fuzz_bloomfilter_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -245,7 +245,7 @@ set_target_properties(fuzz_bloomfilter_deserialize PROPERTIES
 add_executable(fuzz_buffered_file
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/buffered_file.cpp
 )
-target_link_libraries(fuzz_buffered_file PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_buffered_file)
 set_target_properties(fuzz_buffered_file PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -253,7 +253,7 @@ set_target_properties(fuzz_buffered_file PROPERTIES
 add_executable(fuzz_chain
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/chain.cpp
 )
-target_link_libraries(fuzz_chain PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_chain)
 set_target_properties(fuzz_chain PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -261,7 +261,7 @@ set_target_properties(fuzz_chain PROPERTIES
 add_executable(fuzz_checkqueue
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/checkqueue.cpp
 )
-target_link_libraries(fuzz_checkqueue PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_checkqueue)
 set_target_properties(fuzz_checkqueue PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -270,7 +270,7 @@ add_executable(fuzz_coins_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_coins_deserialize PRIVATE COINS_DESERIALIZE=1)
-target_link_libraries(fuzz_coins_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_coins_deserialize)
 set_target_properties(fuzz_coins_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -278,7 +278,7 @@ set_target_properties(fuzz_coins_deserialize PROPERTIES
 add_executable(fuzz_coins_view
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/coins_view.cpp
 )
-target_link_libraries(fuzz_coins_view PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_coins_view)
 set_target_properties(fuzz_coins_view PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -286,7 +286,7 @@ set_target_properties(fuzz_coins_view PROPERTIES
 add_executable(fuzz_connman
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/connman.cpp
 )
-target_link_libraries(fuzz_connman PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_connman)
 set_target_properties(fuzz_connman PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -294,7 +294,7 @@ set_target_properties(fuzz_connman PROPERTIES
 add_executable(fuzz_crypto
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto.cpp
 )
-target_link_libraries(fuzz_crypto PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto)
 set_target_properties(fuzz_crypto PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -302,7 +302,7 @@ set_target_properties(fuzz_crypto PROPERTIES
 add_executable(fuzz_crypto_aes256
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto_aes256.cpp
 )
-target_link_libraries(fuzz_crypto_aes256 PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto_aes256)
 set_target_properties(fuzz_crypto_aes256 PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -310,7 +310,7 @@ set_target_properties(fuzz_crypto_aes256 PROPERTIES
 add_executable(fuzz_crypto_aes256cbc
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto_aes256cbc.cpp
 )
-target_link_libraries(fuzz_crypto_aes256cbc PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto_aes256cbc)
 set_target_properties(fuzz_crypto_aes256cbc PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -318,7 +318,7 @@ set_target_properties(fuzz_crypto_aes256cbc PROPERTIES
 add_executable(fuzz_crypto_chacha20
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto_chacha20.cpp
 )
-target_link_libraries(fuzz_crypto_chacha20 PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto_chacha20)
 set_target_properties(fuzz_crypto_chacha20 PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -326,7 +326,7 @@ set_target_properties(fuzz_crypto_chacha20 PROPERTIES
 add_executable(fuzz_crypto_chacha20_poly1305_aead
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto_chacha20_poly1305_aead.cpp
 )
-target_link_libraries(fuzz_crypto_chacha20_poly1305_aead PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto_chacha20_poly1305_aead)
 set_target_properties(fuzz_crypto_chacha20_poly1305_aead PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -334,7 +334,7 @@ set_target_properties(fuzz_crypto_chacha20_poly1305_aead PROPERTIES
 add_executable(fuzz_crypto_common
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto_common.cpp
 )
-target_link_libraries(fuzz_crypto_common PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto_common)
 set_target_properties(fuzz_crypto_common PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -342,7 +342,7 @@ set_target_properties(fuzz_crypto_common PROPERTIES
 add_executable(fuzz_crypto_hkdf_hmac_sha256_l32
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto_hkdf_hmac_sha256_l32.cpp
 )
-target_link_libraries(fuzz_crypto_hkdf_hmac_sha256_l32 PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto_hkdf_hmac_sha256_l32)
 set_target_properties(fuzz_crypto_hkdf_hmac_sha256_l32 PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -350,7 +350,7 @@ set_target_properties(fuzz_crypto_hkdf_hmac_sha256_l32 PROPERTIES
 add_executable(fuzz_crypto_poly1305
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/crypto_poly1305.cpp
 )
-target_link_libraries(fuzz_crypto_poly1305 PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_crypto_poly1305)
 set_target_properties(fuzz_crypto_poly1305 PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -358,7 +358,7 @@ set_target_properties(fuzz_crypto_poly1305 PROPERTIES
 add_executable(fuzz_cuckoocache
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/cuckoocache.cpp
 )
-target_link_libraries(fuzz_cuckoocache PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_cuckoocache)
 set_target_properties(fuzz_cuckoocache PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -366,7 +366,7 @@ set_target_properties(fuzz_cuckoocache PROPERTIES
 add_executable(fuzz_decode_tx
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/decode_tx.cpp
 )
-target_link_libraries(fuzz_decode_tx PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_decode_tx)
 set_target_properties(fuzz_decode_tx PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -374,7 +374,7 @@ set_target_properties(fuzz_decode_tx PROPERTIES
 add_executable(fuzz_descriptor_parse
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/descriptor_parse.cpp
 )
-target_link_libraries(fuzz_descriptor_parse PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_descriptor_parse)
 set_target_properties(fuzz_descriptor_parse PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -383,7 +383,7 @@ add_executable(fuzz_diskblockindex_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_diskblockindex_deserialize PRIVATE DISKBLOCKINDEX_DESERIALIZE=1)
-target_link_libraries(fuzz_diskblockindex_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_diskblockindex_deserialize)
 set_target_properties(fuzz_diskblockindex_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -391,7 +391,7 @@ set_target_properties(fuzz_diskblockindex_deserialize PROPERTIES
 add_executable(fuzz_eval_script
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/eval_script.cpp
 )
-target_link_libraries(fuzz_eval_script PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_eval_script)
 set_target_properties(fuzz_eval_script PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -399,7 +399,7 @@ set_target_properties(fuzz_eval_script PROPERTIES
 add_executable(fuzz_fee_rate
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/fee_rate.cpp
 )
-target_link_libraries(fuzz_fee_rate PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_fee_rate)
 set_target_properties(fuzz_fee_rate PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -408,7 +408,7 @@ add_executable(fuzz_fee_rate_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_fee_rate_deserialize PRIVATE FEE_RATE_DESERIALIZE=1)
-target_link_libraries(fuzz_fee_rate_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_fee_rate_deserialize)
 set_target_properties(fuzz_fee_rate_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -416,7 +416,7 @@ set_target_properties(fuzz_fee_rate_deserialize PROPERTIES
 add_executable(fuzz_fees
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/fees.cpp
 )
-target_link_libraries(fuzz_fees PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_fees)
 set_target_properties(fuzz_fees PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -425,7 +425,7 @@ add_executable(fuzz_flat_file_pos_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_flat_file_pos_deserialize PRIVATE FLAT_FILE_POS_DESERIALIZE=1)
-target_link_libraries(fuzz_flat_file_pos_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_flat_file_pos_deserialize)
 set_target_properties(fuzz_flat_file_pos_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -433,7 +433,7 @@ set_target_properties(fuzz_flat_file_pos_deserialize PROPERTIES
 add_executable(fuzz_flatfile
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/flatfile.cpp
 )
-target_link_libraries(fuzz_flatfile PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_flatfile)
 set_target_properties(fuzz_flatfile PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -441,7 +441,7 @@ set_target_properties(fuzz_flatfile PROPERTIES
 add_executable(fuzz_float
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/float.cpp
 )
-target_link_libraries(fuzz_float PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_float)
 set_target_properties(fuzz_float PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -449,7 +449,7 @@ set_target_properties(fuzz_float PROPERTIES
 add_executable(fuzz_golomb_rice
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/golomb_rice.cpp
 )
-target_link_libraries(fuzz_golomb_rice PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_golomb_rice)
 set_target_properties(fuzz_golomb_rice PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -457,7 +457,7 @@ set_target_properties(fuzz_golomb_rice PROPERTIES
 add_executable(fuzz_hex
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/hex.cpp
 )
-target_link_libraries(fuzz_hex PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_hex)
 set_target_properties(fuzz_hex PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -465,7 +465,7 @@ set_target_properties(fuzz_hex PROPERTIES
 add_executable(fuzz_http_request
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/http_request.cpp
 )
-target_link_libraries(fuzz_http_request PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_http_request)
 set_target_properties(fuzz_http_request PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -473,7 +473,7 @@ set_target_properties(fuzz_http_request PROPERTIES
 add_executable(fuzz_integer
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/integer.cpp
 )
-target_link_libraries(fuzz_integer PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_integer)
 set_target_properties(fuzz_integer PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -482,7 +482,7 @@ add_executable(fuzz_inv_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_inv_deserialize PRIVATE INV_DESERIALIZE=1)
-target_link_libraries(fuzz_inv_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_inv_deserialize)
 set_target_properties(fuzz_inv_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -490,7 +490,7 @@ set_target_properties(fuzz_inv_deserialize PROPERTIES
 add_executable(fuzz_key
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/key.cpp
 )
-target_link_libraries(fuzz_key PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_key)
 set_target_properties(fuzz_key PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -498,7 +498,7 @@ set_target_properties(fuzz_key PROPERTIES
 add_executable(fuzz_key_io
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/key_io.cpp
 )
-target_link_libraries(fuzz_key_io PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_key_io)
 set_target_properties(fuzz_key_io PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -507,7 +507,7 @@ add_executable(fuzz_key_origin_info_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_key_origin_info_deserialize PRIVATE KEY_ORIGIN_INFO_DESERIALIZE=1)
-target_link_libraries(fuzz_key_origin_info_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_key_origin_info_deserialize)
 set_target_properties(fuzz_key_origin_info_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -515,7 +515,7 @@ set_target_properties(fuzz_key_origin_info_deserialize PROPERTIES
 add_executable(fuzz_kitchen_sink
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/kitchen_sink.cpp
 )
-target_link_libraries(fuzz_kitchen_sink PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_kitchen_sink)
 set_target_properties(fuzz_kitchen_sink PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -523,7 +523,7 @@ set_target_properties(fuzz_kitchen_sink PROPERTIES
 add_executable(fuzz_load_external_block_file
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/load_external_block_file.cpp
 )
-target_link_libraries(fuzz_load_external_block_file PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_load_external_block_file)
 set_target_properties(fuzz_load_external_block_file PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -531,7 +531,7 @@ set_target_properties(fuzz_load_external_block_file PROPERTIES
 add_executable(fuzz_locale
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/locale.cpp
 )
-target_link_libraries(fuzz_locale PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_locale)
 set_target_properties(fuzz_locale PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -540,7 +540,7 @@ add_executable(fuzz_merkle_block_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_merkle_block_deserialize PRIVATE MERKLE_BLOCK_DESERIALIZE=1)
-target_link_libraries(fuzz_merkle_block_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_merkle_block_deserialize)
 set_target_properties(fuzz_merkle_block_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -548,7 +548,7 @@ set_target_properties(fuzz_merkle_block_deserialize PROPERTIES
 add_executable(fuzz_merkleblock
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/merkleblock.cpp
 )
-target_link_libraries(fuzz_merkleblock PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_merkleblock)
 set_target_properties(fuzz_merkleblock PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -556,7 +556,7 @@ set_target_properties(fuzz_merkleblock PROPERTIES
 add_executable(fuzz_message
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/message.cpp
 )
-target_link_libraries(fuzz_message PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_message)
 set_target_properties(fuzz_message PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -565,7 +565,7 @@ add_executable(fuzz_messageheader_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_messageheader_deserialize PRIVATE MESSAGEHEADER_DESERIALIZE=1)
-target_link_libraries(fuzz_messageheader_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_messageheader_deserialize)
 set_target_properties(fuzz_messageheader_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -573,7 +573,7 @@ set_target_properties(fuzz_messageheader_deserialize PROPERTIES
 add_executable(fuzz_multiplication_overflow
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/multiplication_overflow.cpp
 )
-target_link_libraries(fuzz_multiplication_overflow PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_multiplication_overflow)
 set_target_properties(fuzz_multiplication_overflow PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -581,7 +581,7 @@ set_target_properties(fuzz_multiplication_overflow PROPERTIES
 add_executable(fuzz_net
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/net.cpp
 )
-target_link_libraries(fuzz_net PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_net)
 set_target_properties(fuzz_net PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -589,7 +589,7 @@ set_target_properties(fuzz_net PROPERTIES
 add_executable(fuzz_net_permissions
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/net_permissions.cpp
 )
-target_link_libraries(fuzz_net_permissions PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_net_permissions)
 set_target_properties(fuzz_net_permissions PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -598,7 +598,7 @@ add_executable(fuzz_netaddr_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_netaddr_deserialize PRIVATE NETADDR_DESERIALIZE=1)
-target_link_libraries(fuzz_netaddr_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_netaddr_deserialize)
 set_target_properties(fuzz_netaddr_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -606,7 +606,7 @@ set_target_properties(fuzz_netaddr_deserialize PROPERTIES
 add_executable(fuzz_netaddress
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/netaddress.cpp
 )
-target_link_libraries(fuzz_netaddress PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_netaddress)
 set_target_properties(fuzz_netaddress PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -615,7 +615,7 @@ add_executable(fuzz_out_point_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_out_point_deserialize PRIVATE OUT_POINT_DESERIALIZE=1)
-target_link_libraries(fuzz_out_point_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_out_point_deserialize)
 set_target_properties(fuzz_out_point_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -623,7 +623,7 @@ set_target_properties(fuzz_out_point_deserialize PROPERTIES
 add_executable(fuzz_p2p_transport_deserializer
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/p2p_transport_deserializer.cpp
 )
-target_link_libraries(fuzz_p2p_transport_deserializer PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_p2p_transport_deserializer)
 set_target_properties(fuzz_p2p_transport_deserializer PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -631,7 +631,7 @@ set_target_properties(fuzz_p2p_transport_deserializer PROPERTIES
 add_executable(fuzz_parse_hd_keypath
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/parse_hd_keypath.cpp
 )
-target_link_libraries(fuzz_parse_hd_keypath PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_parse_hd_keypath)
 set_target_properties(fuzz_parse_hd_keypath PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -639,7 +639,7 @@ set_target_properties(fuzz_parse_hd_keypath PROPERTIES
 add_executable(fuzz_parse_iso8601
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/parse_iso8601.cpp
 )
-target_link_libraries(fuzz_parse_iso8601 PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_parse_iso8601)
 set_target_properties(fuzz_parse_iso8601 PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -647,7 +647,7 @@ set_target_properties(fuzz_parse_iso8601 PROPERTIES
 add_executable(fuzz_parse_numbers
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/parse_numbers.cpp
 )
-target_link_libraries(fuzz_parse_numbers PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_parse_numbers)
 set_target_properties(fuzz_parse_numbers PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -655,7 +655,7 @@ set_target_properties(fuzz_parse_numbers PROPERTIES
 add_executable(fuzz_parse_script
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/parse_script.cpp
 )
-target_link_libraries(fuzz_parse_script PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_parse_script)
 set_target_properties(fuzz_parse_script PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -663,7 +663,7 @@ set_target_properties(fuzz_parse_script PROPERTIES
 add_executable(fuzz_parse_univalue
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/parse_univalue.cpp
 )
-target_link_libraries(fuzz_parse_univalue PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_parse_univalue)
 set_target_properties(fuzz_parse_univalue PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -672,7 +672,7 @@ add_executable(fuzz_partial_merkle_tree_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_partial_merkle_tree_deserialize PRIVATE PARTIAL_MERKLE_TREE_DESERIALIZE=1)
-target_link_libraries(fuzz_partial_merkle_tree_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_partial_merkle_tree_deserialize)
 set_target_properties(fuzz_partial_merkle_tree_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -681,7 +681,7 @@ add_executable(fuzz_partially_signed_transaction_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_partially_signed_transaction_deserialize PRIVATE PARTIALLY_SIGNED_TRANSACTION_DESERIALIZE=1)
-target_link_libraries(fuzz_partially_signed_transaction_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_partially_signed_transaction_deserialize)
 set_target_properties(fuzz_partially_signed_transaction_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -689,7 +689,7 @@ set_target_properties(fuzz_partially_signed_transaction_deserialize PROPERTIES
 add_executable(fuzz_policy_estimator
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/policy_estimator.cpp
 )
-target_link_libraries(fuzz_policy_estimator PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_policy_estimator)
 set_target_properties(fuzz_policy_estimator PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -697,7 +697,7 @@ set_target_properties(fuzz_policy_estimator PROPERTIES
 add_executable(fuzz_policy_estimator_io
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/policy_estimator_io.cpp
 )
-target_link_libraries(fuzz_policy_estimator_io PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_policy_estimator_io)
 set_target_properties(fuzz_policy_estimator_io PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -705,7 +705,7 @@ set_target_properties(fuzz_policy_estimator_io PROPERTIES
 add_executable(fuzz_pow
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/pow.cpp
 )
-target_link_libraries(fuzz_pow PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_pow)
 set_target_properties(fuzz_pow PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -714,7 +714,7 @@ add_executable(fuzz_prefilled_transaction_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_prefilled_transaction_deserialize PRIVATE PREFILLED_TRANSACTION_DESERIALIZE=1)
-target_link_libraries(fuzz_prefilled_transaction_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_prefilled_transaction_deserialize)
 set_target_properties(fuzz_prefilled_transaction_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -722,7 +722,7 @@ set_target_properties(fuzz_prefilled_transaction_deserialize PROPERTIES
 add_executable(fuzz_prevector
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/prevector.cpp
 )
-target_link_libraries(fuzz_prevector PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_prevector)
 set_target_properties(fuzz_prevector PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -730,7 +730,7 @@ set_target_properties(fuzz_prevector PROPERTIES
 add_executable(fuzz_primitives_transaction
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/primitives_transaction.cpp
 )
-target_link_libraries(fuzz_primitives_transaction PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_primitives_transaction)
 set_target_properties(fuzz_primitives_transaction PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -738,7 +738,7 @@ set_target_properties(fuzz_primitives_transaction PROPERTIES
 add_executable(fuzz_process_message
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
-target_link_libraries(fuzz_process_message PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message)
 set_target_properties(fuzz_process_message PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -747,7 +747,7 @@ add_executable(fuzz_process_message_addr
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_addr PRIVATE MESSAGE_TYPE=addr)
-target_link_libraries(fuzz_process_message_addr PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_addr)
 set_target_properties(fuzz_process_message_addr PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -756,7 +756,7 @@ add_executable(fuzz_process_message_block
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_block PRIVATE MESSAGE_TYPE=block)
-target_link_libraries(fuzz_process_message_block PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_block)
 set_target_properties(fuzz_process_message_block PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -765,7 +765,7 @@ add_executable(fuzz_process_message_blocktxn
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_blocktxn PRIVATE MESSAGE_TYPE=blocktxn)
-target_link_libraries(fuzz_process_message_blocktxn PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_blocktxn)
 set_target_properties(fuzz_process_message_blocktxn PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -774,7 +774,7 @@ add_executable(fuzz_process_message_cmpctblock
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_cmpctblock PRIVATE MESSAGE_TYPE=cmpctblock)
-target_link_libraries(fuzz_process_message_cmpctblock PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_cmpctblock)
 set_target_properties(fuzz_process_message_cmpctblock PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -783,7 +783,7 @@ add_executable(fuzz_process_message_feefilter
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_feefilter PRIVATE MESSAGE_TYPE=feefilter)
-target_link_libraries(fuzz_process_message_feefilter PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_feefilter)
 set_target_properties(fuzz_process_message_feefilter PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -792,7 +792,7 @@ add_executable(fuzz_process_message_filteradd
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_filteradd PRIVATE MESSAGE_TYPE=filteradd)
-target_link_libraries(fuzz_process_message_filteradd PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_filteradd)
 set_target_properties(fuzz_process_message_filteradd PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -801,7 +801,7 @@ add_executable(fuzz_process_message_filterclear
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_filterclear PRIVATE MESSAGE_TYPE=filterclear)
-target_link_libraries(fuzz_process_message_filterclear PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_filterclear)
 set_target_properties(fuzz_process_message_filterclear PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -810,7 +810,7 @@ add_executable(fuzz_process_message_filterload
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_filterload PRIVATE MESSAGE_TYPE=filterload)
-target_link_libraries(fuzz_process_message_filterload PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_filterload)
 set_target_properties(fuzz_process_message_filterload PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -819,7 +819,7 @@ add_executable(fuzz_process_message_getaddr
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_getaddr PRIVATE MESSAGE_TYPE=getaddr)
-target_link_libraries(fuzz_process_message_getaddr PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_getaddr)
 set_target_properties(fuzz_process_message_getaddr PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -828,7 +828,7 @@ add_executable(fuzz_process_message_getblocks
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_getblocks PRIVATE MESSAGE_TYPE=getblocks)
-target_link_libraries(fuzz_process_message_getblocks PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_getblocks)
 set_target_properties(fuzz_process_message_getblocks PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -837,7 +837,7 @@ add_executable(fuzz_process_message_getblocktxn
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_getblocktxn PRIVATE MESSAGE_TYPE=getblocktxn)
-target_link_libraries(fuzz_process_message_getblocktxn PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_getblocktxn)
 set_target_properties(fuzz_process_message_getblocktxn PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -846,7 +846,7 @@ add_executable(fuzz_process_message_getdata
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_getdata PRIVATE MESSAGE_TYPE=getdata)
-target_link_libraries(fuzz_process_message_getdata PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_getdata)
 set_target_properties(fuzz_process_message_getdata PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -855,7 +855,7 @@ add_executable(fuzz_process_message_getheaders
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_getheaders PRIVATE MESSAGE_TYPE=getheaders)
-target_link_libraries(fuzz_process_message_getheaders PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_getheaders)
 set_target_properties(fuzz_process_message_getheaders PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -864,7 +864,7 @@ add_executable(fuzz_process_message_headers
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_headers PRIVATE MESSAGE_TYPE=headers)
-target_link_libraries(fuzz_process_message_headers PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_headers)
 set_target_properties(fuzz_process_message_headers PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -873,7 +873,7 @@ add_executable(fuzz_process_message_inv
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_inv PRIVATE MESSAGE_TYPE=inv)
-target_link_libraries(fuzz_process_message_inv PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_inv)
 set_target_properties(fuzz_process_message_inv PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -882,7 +882,7 @@ add_executable(fuzz_process_message_mempool
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_mempool PRIVATE MESSAGE_TYPE=mempool)
-target_link_libraries(fuzz_process_message_mempool PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_mempool)
 set_target_properties(fuzz_process_message_mempool PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -891,7 +891,7 @@ add_executable(fuzz_process_message_notfound
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_notfound PRIVATE MESSAGE_TYPE=notfound)
-target_link_libraries(fuzz_process_message_notfound PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_notfound)
 set_target_properties(fuzz_process_message_notfound PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -900,7 +900,7 @@ add_executable(fuzz_process_message_ping
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_ping PRIVATE MESSAGE_TYPE=ping)
-target_link_libraries(fuzz_process_message_ping PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_ping)
 set_target_properties(fuzz_process_message_ping PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -909,7 +909,7 @@ add_executable(fuzz_process_message_pong
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_pong PRIVATE MESSAGE_TYPE=pong)
-target_link_libraries(fuzz_process_message_pong PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_pong)
 set_target_properties(fuzz_process_message_pong PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -918,7 +918,7 @@ add_executable(fuzz_process_message_sendcmpct
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_sendcmpct PRIVATE MESSAGE_TYPE=sendcmpct)
-target_link_libraries(fuzz_process_message_sendcmpct PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_sendcmpct)
 set_target_properties(fuzz_process_message_sendcmpct PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -927,7 +927,7 @@ add_executable(fuzz_process_message_sendheaders
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_sendheaders PRIVATE MESSAGE_TYPE=sendheaders)
-target_link_libraries(fuzz_process_message_sendheaders PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_sendheaders)
 set_target_properties(fuzz_process_message_sendheaders PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -936,7 +936,7 @@ add_executable(fuzz_process_message_tx
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_tx PRIVATE MESSAGE_TYPE=tx)
-target_link_libraries(fuzz_process_message_tx PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_tx)
 set_target_properties(fuzz_process_message_tx PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -945,7 +945,7 @@ add_executable(fuzz_process_message_verack
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_verack PRIVATE MESSAGE_TYPE=verack)
-target_link_libraries(fuzz_process_message_verack PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_verack)
 set_target_properties(fuzz_process_message_verack PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -954,7 +954,7 @@ add_executable(fuzz_process_message_version
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_message.cpp
 )
 target_compile_definitions(fuzz_process_message_version PRIVATE MESSAGE_TYPE=version)
-target_link_libraries(fuzz_process_message_version PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_message_version)
 set_target_properties(fuzz_process_message_version PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -962,7 +962,7 @@ set_target_properties(fuzz_process_message_version PROPERTIES
 add_executable(fuzz_process_messages
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/process_messages.cpp
 )
-target_link_libraries(fuzz_process_messages PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_process_messages)
 set_target_properties(fuzz_process_messages PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -970,7 +970,7 @@ set_target_properties(fuzz_process_messages PROPERTIES
 add_executable(fuzz_protocol
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/protocol.cpp
 )
-target_link_libraries(fuzz_protocol PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_protocol)
 set_target_properties(fuzz_protocol PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -978,7 +978,7 @@ set_target_properties(fuzz_protocol PROPERTIES
 add_executable(fuzz_psbt
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/psbt.cpp
 )
-target_link_libraries(fuzz_psbt PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_psbt)
 set_target_properties(fuzz_psbt PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -987,7 +987,7 @@ add_executable(fuzz_psbt_input_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_psbt_input_deserialize PRIVATE PSBT_INPUT_DESERIALIZE=1)
-target_link_libraries(fuzz_psbt_input_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_psbt_input_deserialize)
 set_target_properties(fuzz_psbt_input_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -996,7 +996,7 @@ add_executable(fuzz_psbt_output_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_psbt_output_deserialize PRIVATE PSBT_OUTPUT_DESERIALIZE=1)
-target_link_libraries(fuzz_psbt_output_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_psbt_output_deserialize)
 set_target_properties(fuzz_psbt_output_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1005,7 +1005,7 @@ add_executable(fuzz_pub_key_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_pub_key_deserialize PRIVATE PUB_KEY_DESERIALIZE=1)
-target_link_libraries(fuzz_pub_key_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_pub_key_deserialize)
 set_target_properties(fuzz_pub_key_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1013,7 +1013,7 @@ set_target_properties(fuzz_pub_key_deserialize PROPERTIES
 add_executable(fuzz_random
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/random.cpp
 )
-target_link_libraries(fuzz_random PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_random)
 set_target_properties(fuzz_random PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1021,7 +1021,7 @@ set_target_properties(fuzz_random PROPERTIES
 add_executable(fuzz_rbf
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/rbf.cpp
 )
-target_link_libraries(fuzz_rbf PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_rbf)
 set_target_properties(fuzz_rbf PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1029,7 +1029,7 @@ set_target_properties(fuzz_rbf PROPERTIES
 add_executable(fuzz_rolling_bloom_filter
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/rolling_bloom_filter.cpp
 )
-target_link_libraries(fuzz_rolling_bloom_filter PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_rolling_bloom_filter)
 set_target_properties(fuzz_rolling_bloom_filter PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1037,7 +1037,7 @@ set_target_properties(fuzz_rolling_bloom_filter PROPERTIES
 add_executable(fuzz_script
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script.cpp
 )
-target_link_libraries(fuzz_script PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script)
 set_target_properties(fuzz_script PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1045,7 +1045,7 @@ set_target_properties(fuzz_script PROPERTIES
 add_executable(fuzz_script_assets_test_minimizer
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_assets_test_minimizer.cpp
 )
-target_link_libraries(fuzz_script_assets_test_minimizer PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_assets_test_minimizer)
 set_target_properties(fuzz_script_assets_test_minimizer PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1053,7 +1053,7 @@ set_target_properties(fuzz_script_assets_test_minimizer PROPERTIES
 add_executable(fuzz_script_bitcoin_consensus
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_bitcoin_consensus.cpp
 )
-target_link_libraries(fuzz_script_bitcoin_consensus PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_bitcoin_consensus)
 set_target_properties(fuzz_script_bitcoin_consensus PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1061,7 +1061,7 @@ set_target_properties(fuzz_script_bitcoin_consensus PROPERTIES
 add_executable(fuzz_script_descriptor_cache
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_descriptor_cache.cpp
 )
-target_link_libraries(fuzz_script_descriptor_cache PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_descriptor_cache)
 set_target_properties(fuzz_script_descriptor_cache PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1070,7 +1070,7 @@ add_executable(fuzz_script_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_script_deserialize PRIVATE SCRIPT_DESERIALIZE=1)
-target_link_libraries(fuzz_script_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_deserialize)
 set_target_properties(fuzz_script_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1078,7 +1078,7 @@ set_target_properties(fuzz_script_deserialize PROPERTIES
 add_executable(fuzz_script_flags
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_flags.cpp
 )
-target_link_libraries(fuzz_script_flags PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_flags)
 set_target_properties(fuzz_script_flags PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1086,7 +1086,7 @@ set_target_properties(fuzz_script_flags PROPERTIES
 add_executable(fuzz_script_interpreter
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_interpreter.cpp
 )
-target_link_libraries(fuzz_script_interpreter PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_interpreter)
 set_target_properties(fuzz_script_interpreter PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1094,7 +1094,7 @@ set_target_properties(fuzz_script_interpreter PROPERTIES
 add_executable(fuzz_script_ops
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_ops.cpp
 )
-target_link_libraries(fuzz_script_ops PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_ops)
 set_target_properties(fuzz_script_ops PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1102,7 +1102,7 @@ set_target_properties(fuzz_script_ops PROPERTIES
 add_executable(fuzz_script_sigcache
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_sigcache.cpp
 )
-target_link_libraries(fuzz_script_sigcache PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_sigcache)
 set_target_properties(fuzz_script_sigcache PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1110,7 +1110,7 @@ set_target_properties(fuzz_script_sigcache PROPERTIES
 add_executable(fuzz_script_sign
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/script_sign.cpp
 )
-target_link_libraries(fuzz_script_sign PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_script_sign)
 set_target_properties(fuzz_script_sign PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1118,7 +1118,7 @@ set_target_properties(fuzz_script_sign PROPERTIES
 add_executable(fuzz_scriptnum_ops
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/scriptnum_ops.cpp
 )
-target_link_libraries(fuzz_scriptnum_ops PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_scriptnum_ops)
 set_target_properties(fuzz_scriptnum_ops PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1126,7 +1126,7 @@ set_target_properties(fuzz_scriptnum_ops PROPERTIES
 add_executable(fuzz_secp256k1_ec_seckey_import_export_der
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/secp256k1_ec_seckey_import_export_der.cpp
 )
-target_link_libraries(fuzz_secp256k1_ec_seckey_import_export_der PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_secp256k1_ec_seckey_import_export_der)
 set_target_properties(fuzz_secp256k1_ec_seckey_import_export_der PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1134,7 +1134,7 @@ set_target_properties(fuzz_secp256k1_ec_seckey_import_export_der PROPERTIES
 add_executable(fuzz_secp256k1_ecdsa_signature_parse_der_lax
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/secp256k1_ecdsa_signature_parse_der_lax.cpp
 )
-target_link_libraries(fuzz_secp256k1_ecdsa_signature_parse_der_lax PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_secp256k1_ecdsa_signature_parse_der_lax)
 set_target_properties(fuzz_secp256k1_ecdsa_signature_parse_der_lax PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1143,7 +1143,7 @@ add_executable(fuzz_service_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_service_deserialize PRIVATE SERVICE_DESERIALIZE=1)
-target_link_libraries(fuzz_service_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_service_deserialize)
 set_target_properties(fuzz_service_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1151,7 +1151,7 @@ set_target_properties(fuzz_service_deserialize PROPERTIES
 add_executable(fuzz_signature_checker
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/signature_checker.cpp
 )
-target_link_libraries(fuzz_signature_checker PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_signature_checker)
 set_target_properties(fuzz_signature_checker PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1159,7 +1159,7 @@ set_target_properties(fuzz_signature_checker PROPERTIES
 add_executable(fuzz_signet
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/signet.cpp
 )
-target_link_libraries(fuzz_signet PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_signet)
 set_target_properties(fuzz_signet PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1168,7 +1168,7 @@ add_executable(fuzz_snapshotmetadata_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_snapshotmetadata_deserialize PRIVATE SNAPSHOTMETADATA_DESERIALIZE=1)
-target_link_libraries(fuzz_snapshotmetadata_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_snapshotmetadata_deserialize)
 set_target_properties(fuzz_snapshotmetadata_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1176,7 +1176,7 @@ set_target_properties(fuzz_snapshotmetadata_deserialize PROPERTIES
 add_executable(fuzz_span
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/span.cpp
 )
-target_link_libraries(fuzz_span PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_span)
 set_target_properties(fuzz_span PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1184,7 +1184,7 @@ set_target_properties(fuzz_span PROPERTIES
 add_executable(fuzz_spanparsing
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/spanparsing.cpp
 )
-target_link_libraries(fuzz_spanparsing PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_spanparsing)
 set_target_properties(fuzz_spanparsing PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1192,7 +1192,7 @@ set_target_properties(fuzz_spanparsing PROPERTIES
 add_executable(fuzz_string
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/string.cpp
 )
-target_link_libraries(fuzz_string PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_string)
 set_target_properties(fuzz_string PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1200,7 +1200,7 @@ set_target_properties(fuzz_string PROPERTIES
 add_executable(fuzz_strprintf
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/strprintf.cpp
 )
-target_link_libraries(fuzz_strprintf PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_strprintf)
 set_target_properties(fuzz_strprintf PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1209,7 +1209,7 @@ add_executable(fuzz_sub_net_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_sub_net_deserialize PRIVATE SUB_NET_DESERIALIZE=1)
-target_link_libraries(fuzz_sub_net_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_sub_net_deserialize)
 set_target_properties(fuzz_sub_net_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1217,7 +1217,7 @@ set_target_properties(fuzz_sub_net_deserialize PROPERTIES
 add_executable(fuzz_system
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/system.cpp
 )
-target_link_libraries(fuzz_system PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_system)
 set_target_properties(fuzz_system PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1225,7 +1225,7 @@ set_target_properties(fuzz_system PROPERTIES
 add_executable(fuzz_timedata
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/timedata.cpp
 )
-target_link_libraries(fuzz_timedata PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_timedata)
 set_target_properties(fuzz_timedata PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1233,7 +1233,7 @@ set_target_properties(fuzz_timedata PROPERTIES
 add_executable(fuzz_transaction
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/transaction.cpp
 )
-target_link_libraries(fuzz_transaction PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_transaction)
 set_target_properties(fuzz_transaction PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1241,7 +1241,7 @@ set_target_properties(fuzz_transaction PROPERTIES
 add_executable(fuzz_tx_in
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/tx_in.cpp
 )
-target_link_libraries(fuzz_tx_in PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_tx_in)
 set_target_properties(fuzz_tx_in PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1250,7 +1250,7 @@ add_executable(fuzz_tx_in_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_tx_in_deserialize PRIVATE TX_IN_DESERIALIZE=1)
-target_link_libraries(fuzz_tx_in_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_tx_in_deserialize)
 set_target_properties(fuzz_tx_in_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1258,7 +1258,7 @@ set_target_properties(fuzz_tx_in_deserialize PROPERTIES
 add_executable(fuzz_tx_out
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/tx_out.cpp
 )
-target_link_libraries(fuzz_tx_out PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_tx_out)
 set_target_properties(fuzz_tx_out PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1267,7 +1267,7 @@ add_executable(fuzz_txoutcompressor_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_txoutcompressor_deserialize PRIVATE TXOUTCOMPRESSOR_DESERIALIZE=1)
-target_link_libraries(fuzz_txoutcompressor_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_txoutcompressor_deserialize)
 set_target_properties(fuzz_txoutcompressor_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1275,7 +1275,7 @@ set_target_properties(fuzz_txoutcompressor_deserialize PROPERTIES
 add_executable(fuzz_txrequest
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/txrequest.cpp
 )
-target_link_libraries(fuzz_txrequest PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_txrequest)
 set_target_properties(fuzz_txrequest PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1284,7 +1284,7 @@ add_executable(fuzz_txundo_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_txundo_deserialize PRIVATE TXUNDO_DESERIALIZE=1)
-target_link_libraries(fuzz_txundo_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_txundo_deserialize)
 set_target_properties(fuzz_txundo_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1293,7 +1293,7 @@ add_executable(fuzz_uint160_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_uint160_deserialize PRIVATE UINT160_DESERIALIZE=1)
-target_link_libraries(fuzz_uint160_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_uint160_deserialize)
 set_target_properties(fuzz_uint160_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1302,7 +1302,7 @@ add_executable(fuzz_uint256_deserialize
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
 )
 target_compile_definitions(fuzz_uint256_deserialize PRIVATE UINT256_DESERIALIZE=1)
-target_link_libraries(fuzz_uint256_deserialize PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_uint256_deserialize)
 set_target_properties(fuzz_uint256_deserialize PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )
@@ -1310,7 +1310,7 @@ set_target_properties(fuzz_uint256_deserialize PROPERTIES
 add_executable(fuzz_versionbits
   ${CMAKE_SOURCE_DIR}/src/test/fuzz/versionbits.cpp
 )
-target_link_libraries(fuzz_versionbits PRIVATE bitcoin_fuzz_suite)
+zorkcoin_fuzz_executable_link(fuzz_versionbits)
 set_target_properties(fuzz_versionbits PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/src/test/fuzz
 )

@@ -2,6 +2,8 @@
 
 This tree supports an experimental **CMake** build intended to mirror the Autotools defaults in `configure.ac` and `src/Makefile.am`. Autotools remain the primary path until parity is fully signed off.
 
+For a **systematic list of Autotools vs CMake options and known gaps**, see [build-autotools-vs-cmake.md](build-autotools-vs-cmake.md).
+
 ## Quick start
 
 ```bash
@@ -42,7 +44,7 @@ Personal overrides belong in `CMakeUserPresets.json` (gitignored), not in the sh
 | `make -jN` | `cmake --build build -jN` |
 | `make V=1` | `cmake --build build -v` |
 | `make check` (unit tests) | `cd build && ctest` (or run `src/test/test_zorkcoin` manually). |
-| `DESTDIR=/tmp/stage make install` | `cmake --install build --prefix /usr/local` and/or `DESTDIR` usage with the Ninja/Makefiles generator as documented for CMake. |
+| `DESTDIR=/tmp/stage make install` | `cmake --build build` (full tree recommended), then `DESTDIR=/tmp/stage cmake --install build --prefix /usr/local`. `install(... OPTIONAL)` installs only artifacts that were built (partial trees are OK; requires CMake **3.21+**, the project minimum). |
 | Recursive `make -C src/secp256k1-zkp` | Handled by `ExternalProject_Add` + `cmake/secp256k1_configure.sh` (out-of-tree configure; `make distclean` in the source tree if an old in-tree `config.status` exists). |
 | Embedded LevelDB / crc32c | `add_subdirectory(src/crc32c)` and `add_subdirectory(src/leveldb)` with `LEVELDB_BUNDLED_CRC32C=ON`. |
 
@@ -75,7 +77,9 @@ On Linux, `libbitcoin_*` archives have circular references (e.g. `init` ↔ wall
 ## Troubleshooting
 
 - **pkg-config**: Set `PKG_CONFIG_PATH` if dependencies are in a non-standard prefix; use `CMAKE_PREFIX_PATH` for CMake `find_package` (e.g. Qt).
-- **Qt**: `zorkcoin-qt` is a minimal CMake target; full GUI parity requires extending [`src/qt/CMakeLists.txt`](../src/qt/CMakeLists.txt) toward `src/Makefile.qt.include`.
+- **Qt**: Full GUI is built from [`src/qt/CMakeLists.txt`](../src/qt/CMakeLists.txt) (forms, translations, resources). With `ENABLE_TESTS` and `ENABLE_GUI_TESTS`, `test_zorkcoin-qt` is built and registered with CTest.
+- **Coverage**: `-DENABLE_LCOV=ON` requires `lcov`, `genhtml`, and `gcov` on `PATH`. `-DENABLE_LCOV_BRANCH_COVERAGE=ON` sets branch coverage for `lcov` via `ZORKCOIN_LCOV_EXTRA_OPTS`.
+- **Functional tests**: Target **`functional-tests`** runs `test/functional/test_runner.py` with `TIMEOUT=15`; pass `-DENABLE_EXTENDED_FUNCTIONAL_TESTS=ON` to add `--extended` at configure time.
 - **Stale secp in-tree configure**: If `src/secp256k1-zkp/configure` complains the source directory is already configured, run `make -C src/secp256k1-zkp distclean` or let `cmake/secp256k1_configure.sh` do it when `config.status` is present.
 
 ## Validation checklist
